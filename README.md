@@ -1,1 +1,19 @@
-# Automation-Library
+# Syed Uzair’s Automation Library
+
+Practical n8n workflows and implementation guides for business automation.
+
+## Workflows
+
+### AL-001 — AI-assisted Shopify order support
+
+Help a support team handle order-status emails with Gmail, Shopify, an AI model, and Slack. The workflow prepares drafts for human review; it does not send customer replies automatically by default.
+
+[View workflow and setup guide](AL-001-Shopify-Order-Support/)
+
+## Links
+
+- [Website](https://syeduzair.dev/)
+- [Automation Library](https://syeduzair.dev/resources)
+- [n8n creator profile](https://n8n.io/creators/syeduzair/) — coming soon
+
+Test workflows with synthetic data and review their security and operational requirements before use.
