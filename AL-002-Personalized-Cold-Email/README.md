@@ -1,11 +1,21 @@
 # AL-002 — Personalized cold email outreach
 
-A workflow by Syed Uzair for researching leads with Tavily, writing outreach with AWS Bedrock, and tracking the sequence in Google Sheets. Discord provides notifications.
+An n8n workflow by Syed Uzair that researches prospects with Tavily, writes personalized messages with AWS Bedrock, sends through SMTP and tracks outreach in Google Sheets. Discord provides notifications.
 
-The accompanying lead-sheet CSV contains the column headers for a new Google Sheet. The original XLSX and workflow export are being prepared for upload.
+## Download the workflow and template
 
-## Important setup
+The files are stored in parts because of the upload method used. To rebuild the **workflow JSON, lead-sheet XLSX and PDF manual**:
 
-This workflow sends email automatically. Configure your own credentials, accounts, prompts and schedules. The router’s second output connects to two SMTP senders with the same recipient, subject and body; correct that route before enabling to avoid duplicate emails. Manage replies, opt-outs and applicable compliance requirements.
+1. Download the repository using **Code → Download ZIP** and extract it.
+2. Open a terminal in the `AL-002-Personalized-Cold-Email` folder and run `python3 rebuild_files.py` (on Windows, `py rebuild_files.py`).
+3. The script checks the files and creates `AL-002-workflow.json`, `AL-002-Lead-Sheet.xlsx` and `AL-002-User-Manual.pdf` in that folder. Import the JSON into n8n and the XLSX into Google Sheets.
 
-The original configured workflow was used by Syed for three months without a crash. The shareable version replaces account-specific details and must be configured for your own accounts.
+An additional [CSV lead-sheet template](AL-002-Lead-Sheet.csv) is available directly. The XLSX keeps the supplied spreadsheet formatting; both contain headers rather than real leads.
+
+## Setup and use
+
+Connect your Google Sheets, Tavily, AWS Bedrock, SMTP and Discord credentials. Replace the sender and offer placeholders in the three Brain prompts, choose your spreadsheet and private Discord destinations, and review the schedules. The canvas notes and PDF manual cover the setup and how to switch to a compatible AI model.
+
+**Before activation:** This workflow sends email automatically. The Router’s second output connects to two SMTP senders using the same recipient, subject and body. Correct this route and check it with controlled recipients to avoid duplicate sends. Review the Dispatch Gate condition and confirm it evaluates as intended. Establish reply and opt-out handling, and review applicable outreach rules.
+
+Syed used the original configured workflow for three months without a crash. This shareable copy replaces credentials, account details and business-specific prompts; it needs its own configuration and has not been verified by a clean-import end-to-end test.
