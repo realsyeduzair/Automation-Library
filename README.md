@@ -10,6 +10,12 @@ Help a support team handle order-status emails with Gmail, Shopify, an AI model,
 
 [View workflow and setup guide](AL-001-Shopify-Order-Support/)
 
+### AL-002 — Personalized cold email outreach
+
+Research leads with Tavily, personalize outreach with AWS Bedrock, track progress in Google Sheets and send notifications to Discord. Sends emails automatically; review the setup and routing before use.
+
+[View workflow and lead template](AL-002-Personalized-Cold-Email/)
+
 ## Links
 
 - [Website](https://syeduzair.dev/)
