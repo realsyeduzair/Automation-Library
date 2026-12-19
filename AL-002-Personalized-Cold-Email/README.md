@@ -16,6 +16,6 @@ This workflow is **100% free of charge from Syed Uzair**. You may use, modify, d
 
 Connect your Google Sheets, Tavily, AWS Bedrock, SMTP and Discord credentials. Replace the sender and offer placeholders in the three Brain prompts, choose your spreadsheet and private Discord destinations, and review the schedules. The canvas notes and PDF manual cover the setup and how to switch to a compatible AI model.
 
-**Before activation:** This workflow sends email automatically. The Router’s second output connects to two SMTP senders using the same recipient, subject and body. Correct this route and check it with controlled recipients to avoid duplicate sends. Review the Dispatch Gate condition and confirm it evaluates as intended. Establish reply and opt-out handling, and review applicable outreach rules.
+**Before activation:** This workflow sends email automatically. The Router randomly picks one of three sender paths (output 0 to Sender 1, 1 to Sender 2, 2 to Sender 3), so each email goes out once; review the routing and test with controlled recipients. Review the Dispatch Gate condition and confirm it evaluates as intended. Establish reply and opt-out handling, and review applicable outreach rules.
 
 Syed used the original configured workflow for three months without a crash. This shareable copy replaces credentials, account details and business-specific prompts; it needs its own configuration and has not been verified by a clean-import end-to-end test.
