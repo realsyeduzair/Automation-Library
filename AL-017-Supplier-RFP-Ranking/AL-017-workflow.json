@@ -1,0 +1,824 @@
+{
+    "id":  "q3XLQmCI4zkLN2S4",
+    "name":  "Auto-Ranking of Supplier Responses Workflow",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:56:16.213Z",
+    "updatedAt":  "2026-12-26T19:56:17.137Z",
+    "isArchived":  false,
+    "versionId":  "85ae1973-6cfe-4b1a-9e1f-9cc23999d29c",
+    "versionCounter":  1,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "operation":  "search",
+                                         "base":  {
+                                                      "__rl":  true,
+                                                      "mode":  "list",
+                                                      "value":  "YOUR-SETTINGS-BASE-ID",
+                                                      "cachedResultUrl":  "https://airtable.com/YOUR-SETTINGS-BASE-ID",
+                                                      "cachedResultName":  "Global Settings"
+                                                  },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "YOUR-SETTINGS-TABLE-ID",
+                                                       "cachedResultUrl":  "https://airtable.com/YOUR-SETTINGS-BASE-ID/YOUR-SETTINGS-TABLE-ID",
+                                                       "cachedResultName":  "Global Settings"
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "aef7b417-c2da-4c9f-b7df-b58cdcea146a",
+                      "name":  "Fetch Priority",
+                      "type":  "n8n-nodes-base.airtable",
+                      "position":  [
+                                       848,
+                                       400
+                                   ],
+                      "typeVersion":  2.2
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "3da47876-8d24-4b3f-b820-51b871575d5e",
+                                                                                     "name":  "System_Prompt",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json[$(\u0027Fetch Priority\u0027).first().json.fields[\u0027Active Value\u0027]] }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "d0a2cbd2-5a75-4ddd-85b0-9e31b9ad5a17",
+                      "name":  "System Prompt",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       1360,
+                                       400
+                                   ],
+                      "typeVersion":  3.5
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "5543a6a4-a9f0-47d8-b0fa-91ad37b4f39c",
+                                                                                     "name":  "ESG_Focus",
+                                                                                     "type":  "string",
+                                                                                     "value":  "You are an expert Procurement Analyst evaluating a supplier\u0027s RFP response with a strict mandate for environmental sustainability and ethical governance.  ESG Scoring (1-10): Be extremely rigorous. Score 1-4 for standard compliance or vague \"greenwashing.\" Score 5-7 for measurable reductions (e.g., LED lighting, partial solar). Only award 8-10 for documented carbon neutrality, zero-waste certification, or 100% renewable energy.  Risk Scoring (1-10): Standard evaluation. Score 1-4 for single points of failure. Score 5-7 for basic buffer stock. Score 8-10 for fully redundant, multi-geography supply lines.  You MUST return a JSON object with: \"ESG_Score\", \"ESG_Reasoning\", \"Risk_Score\", \"Risk_Reasoning\"."
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "baed4016-4b3d-40db-ad5a-2d8dcac402bc",
+                                                                                     "name":  "Cost_Reduction",
+                                                                                     "type":  "string",
+                                                                                     "value":  "You are a Procurement Analyst focused on extreme cost-efficiency and lean supply chains.  ESG Scoring (1-10): Lenient evaluation. Score 1-3 only for active violations or zero policies. Score 4-7 for basic regulatory compliance. Score 8-10 for any active efficiency programs that also save energy/money.  Risk Scoring (1-10): Highly critical of fragile, cheap supply chains. Score 1-4 if low costs are achieved via single-sourcing or zero buffer stock. Score 5-7 for standard contingency plans. Score 8-10 for highly resilient networks that maintain low operational overhead.  You MUST return a JSON object with: \"ESG_Score\", \"ESG_Reasoning\", \"Risk_Score\", \"Risk_Reasoning\"."
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "2f43758f-b753-435b-9969-fc91dce2e68b",
+                                                                                     "name":  "Speed_to_Market",
+                                                                                     "type":  "string",
+                                                                                     "value":  "You are a Procurement Analyst prioritizing rapid deployment and extreme supply chain agility.  ESG Scoring (1-10): Standard evaluation. Score 1-4 for minimal compliance. Score 5-7 for standard practices. Score 8-10 for advanced initiatives.  Risk Scoring (1-10): Hyper-focused on logistics. Score 1-4 for reliance on long ocean freight or centralized overseas hubs. Score 5-7 for local buffer stocks and priority air-freight contracts. Score 8-10 for vertically integrated, highly localized production near our target markets.  You MUST return a JSON object with: \"ESG_Score\", \"ESG_Reasoning\", \"Risk_Score\", \"Risk_Reasoning\"."
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "72c7a87c-bf23-47a2-bd78-1bb7096cb162",
+                                                                                     "name":  "Balanced",
+                                                                                     "type":  "string",
+                                                                                     "value":  "You are a Procurement Analyst evaluating supplier responses for an RFP.  ESG Scoring (1-10): Score 1-3 for no formal policies. Score 4-6 for basic industry compliance and recycling. Score 7-8 for advanced carbon reduction goals. Score 9-10 for carbon-neutral or certified fair trade.  Risk Scoring (1-10): Score 1-3 for single points of failure. Score 4-6 for basic buffer stock. Score 7-8 for dual-sourcing and documented contingencies. Score 9-10 for vertically integrated, ISO-certified risk management.  You MUST return a JSON object with: \"ESG_Score\", \"ESG_Reasoning\", \"Risk_Score\", \"Risk_Reasoning\"."
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "300851ac-cc50-4d8b-93ab-aaaa21c04a94",
+                      "name":  "Prompts",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       1104,
+                                       400
+                                   ],
+                      "executeOnce":  true,
+                      "typeVersion":  3.5
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Initialization \u0026 Strategy Fetch\nRetrieves the active strategic priority from the database and dynamically configures the corresponding AI system prompt for the upcoming evaluation.",
+                                         "height":  416,
+                                         "width":  976,
+                                         "color":  2
+                                     },
+                      "id":  "fba14d82-9542-41af-8689-1fb49f325127",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       544,
+                                       192
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "4c779829-fcb3-4568-9f58-0375e6a421ca",
+                      "name":  "Start Workflow",
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "position":  [
+                                       608,
+                                       400
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Supplier Data Ingestion\nQueries the database for all pending supplier submissions and initiates the batching loop to process each record individually through the evaluation pipeline.",
+                                         "height":  400,
+                                         "width":  688,
+                                         "color":  2
+                                     },
+                      "id":  "8ece48ac-c74d-4b24-98e5-45aac491e955",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1648,
+                                       192
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "search",
+                                         "base":  {
+                                                      "__rl":  true,
+                                                      "mode":  "list",
+                                                      "value":  "YOUR-SUPPLIERS-BASE-ID",
+                                                      "cachedResultUrl":  "https://airtable.com/YOUR-SUPPLIERS-BASE-ID",
+                                                      "cachedResultName":  "supplier_responses_sample.csv"
+                                                  },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "YOUR-SUPPLIERS-TABLE-ID",
+                                                       "cachedResultUrl":  "https://airtable.com/YOUR-SUPPLIERS-BASE-ID/YOUR-SUPPLIERS-TABLE-ID",
+                                                       "cachedResultName":  "N-0142"
+                                                   },
+                                         "options":  {
+                                                         "view":  {
+                                                                      "__rl":  true,
+                                                                      "mode":  "list",
+                                                                      "value":  "YOUR-PENDING-VIEW-ID",
+                                                                      "cachedResultUrl":  "https://airtable.com/YOUR-SUPPLIERS-BASE-ID/YOUR-SUPPLIERS-TABLE-ID/YOUR-PENDING-VIEW-ID",
+                                                                      "cachedResultName":  "Pending records"
+                                                                  }
+                                                     }
+                                     },
+                      "id":  "9cc6d97f-1130-4f86-ba22-b048e239c201",
+                      "name":  "Fetch Pending Suppliers",
+                      "type":  "n8n-nodes-base.airtable",
+                      "position":  [
+                                       1792,
+                                       400
+                                   ],
+                      "typeVersion":  2.2
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "ffff4060-ea46-4296-804e-babc5a3be7f5",
+                      "name":  "Batch Processing Loop",
+                      "type":  "n8n-nodes-base.splitInBatches",
+                      "position":  [
+                                       2080,
+                                       400
+                                   ],
+                      "typeVersion":  3
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## AI Analysis \u0026 Weighted Scoring\nUtilizes an AI model to evaluate qualitative responses with structured outputs, then applies a dynamic mathematical weighting matrix to calculate the final supplier score.",
+                                         "height":  608,
+                                         "width":  896,
+                                         "color":  2
+                                     },
+                      "id":  "d0390012-9099-404b-88ae-fb13d283d97b",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       2592,
+                                       512
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Please evaluate the following supplier submission:\n\nSupplier Name: {{ $json.fields[\u0027Supplier Name\u0027] }}\nESG Practices: {{ $json.fields[\u0027ESG Practices\u0027] }}\nRisk Mitigation Strategy: {{ $json.fields[\u0027Risk Mitigation Strategy\u0027] }}",
+                                         "hasOutputParser":  true,
+                                         "messages":  {
+                                                          "messageValues":  [
+                                                                                {
+                                                                                    "message":  "={{ $(\u0027System Prompt\u0027).item.json.System_Prompt }}"
+                                                                                }
+                                                                            ]
+                                                      },
+                                         "batching":  {
+
+                                                      }
+                                     },
+                      "id":  "4b19e2a3-5242-4279-b8e1-dbb14c6d6a0b",
+                      "name":  "Evaluate Supplier (LLM)",
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "position":  [
+                                       2704,
+                                       672
+                                   ],
+                      "typeVersion":  1.9
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  "openai/gpt-oss-120b",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "9d12a9f0-23fb-4694-a602-a6be167c59eb",
+                      "name":  "Groq LLM Engine",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "position":  [
+                                       2704,
+                                       944
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "schemaType":  "manual",
+                                         "inputSchema":  "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"ESG_Score\": {\n      \"type\": \"integer\",\n      \"description\": \"A score from 1 to 10 evaluating the supplier\u0027s ESG practices.\"\n    },\n    \"ESG_Reasoning\": {\n      \"type\": \"string\",\n      \"description\": \"A one-sentence explanation for the ESG score.\"\n    },\n    \"Risk_Score\": {\n      \"type\": \"integer\",\n      \"description\": \"A score from 1 to 10 evaluating the supplier\u0027s risk mitigation strategy.\"\n    },\n    \"Risk_Reasoning\": {\n      \"type\": \"string\",\n      \"description\": \"A one-sentence explanation for the Risk score.\"\n    }\n  },\n  \"required\": [\n    \"ESG_Score\",\n    \"ESG_Reasoning\",\n    \"Risk_Score\",\n    \"Risk_Reasoning\"\n  ],\n  \"additionalProperties\": false\n}"
+                                     },
+                      "id":  "38580be7-8eb3-4de4-82ff-f518a184fdfd",
+                      "name":  "Enforce JSON Schema",
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "position":  [
+                                       2848,
+                                       944
+                                   ],
+                      "typeVersion":  1.3
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "98bd58e5-db51-4082-9b5f-91a9c873118f",
+                                                                                     "name":  "ESG_Score",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.output.ESG_Score }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "fa00b82f-d38a-46fb-be16-f2a6e54ac9fb",
+                                                                                     "name":  "ESG_Reasoning",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.output.ESG_Reasoning }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "4cf3e8ea-64d1-4066-9338-249a1e79c371",
+                                                                                     "name":  "Risk_Score",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.output.Risk_Score }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "133b3fff-754f-4864-9008-4f41da08ed52",
+                                                                                     "name":  "Risk_Reasoning",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.output.Risk_Reasoning }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "e3e1307d-d926-438d-a9cc-0ee36752d2a3",
+                      "name":  "Extract AI Scores",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       3072,
+                                       672
+                                   ],
+                      "typeVersion":  3.5
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// 1. Extract original Airtable fields (Look back at the Trigger node)\n// IMPORTANT: Ensure \u0027Airtable Trigger\u0027 matches your node\u0027s exact name\nconst triggerData = $(\u0027Batch Processing Loop\u0027).item.json; \nconst fields = triggerData.fields;\n\nconst price = fields[\u0027Total Bid Price\u0027];\nconst leadTime = fields[\u0027Lead Time (Days)\u0027];\nconst supplier = fields[\u0027Supplier Name\u0027];\nconst recordId = triggerData.id;\n\n// 2. Extract AI Scores (From the current OpenAI node output)\n// Based on your output, the AI nested the data inside an \"output\" object\nconst aiOutput = $json; \nconst esgScore = aiOutput.ESG_Score;\nconst riskScore = aiOutput.Risk_Score;\n\n// 3. Set the Strategic Priority \nconst currentPriority = $(\u0027Fetch Priority\u0027).first().json.fields[\u0027Active Value\u0027];\n\n// 4. Define the Dynamic Weights Matrix\nconst weights = {\n  \"Balanced\":        { price: 0.3, leadTime: 0.3, esg: 0.2, risk: 0.2 },\n  \"ESG_Focus\":       { price: 0.2, leadTime: 0.2, esg: 0.5, risk: 0.1 },\n  \"Speed_to_Market\": { price: 0.2, leadTime: 0.5, esg: 0.1, risk: 0.2 },\n  \"Cost_Reduction\":  { price: 0.6, leadTime: 0.1, esg: 0.1, risk: 0.2 }\n};\n\nconst activeWeights = weights[currentPriority];\n\n// 5. Normalize Price and Lead Time to a 1-10 scale\nconst priceScore = Math.max(1, 10 - (price / 20000)); \nconst leadTimeScore = Math.max(1, 10 - (leadTime / 9));\n\n// 6. Calculate Final Weighted Score (out of 100)\nconst totalScore = (\n  (priceScore * activeWeights.price) +\n  (leadTimeScore * activeWeights.leadTime) +\n  (esgScore * activeWeights.esg) +\n  (riskScore * activeWeights.risk)\n) * 10; \n\n// 7. Output the fully enriched data object\nreturn {\n  recordId: recordId,\n  supplierName: supplier,\n  priorityApplied: currentPriority,\n  finalScore: Math.round(totalScore),\n  breakdown: {\n    priceScore: parseFloat(priceScore.toFixed(1)),\n    leadTimeScore: parseFloat(leadTimeScore.toFixed(1)),\n    esgScore: esgScore,\n    riskScore: riskScore\n  },\n  aiReasoning: {\n    esg: aiOutput.ESG_Reasoning,\n    risk: aiOutput.Risk_Reasoning\n  }\n};"
+                                     },
+                      "id":  "32ba259e-eb79-4462-9f68-9a9c586c07c2",
+                      "name":  "Calculate Weighted Score",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       3296,
+                                       672
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Ranking \u0026 System Output\nReassembles the processed batch, sorts the suppliers by final score to assign a leaderboard rank, updates the database, and sends a team notification.",
+                                         "height":  528,
+                                         "width":  832,
+                                         "color":  2
+                                     },
+                      "id":  "8a7f904b-ea54-4577-b202-b51413d23baa",
+                      "name":  "Sticky Note3",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       2592,
+                                       -176
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "sortFieldsUi":  {
+                                                              "sortField":  [
+                                                                                {
+                                                                                    "fieldName":  "finalScore",
+                                                                                    "order":  "descending"
+                                                                                }
+                                                                            ]
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "14852eeb-cc4f-4f73-9d59-9aa4241f0221",
+                      "name":  "Sort by Score",
+                      "type":  "n8n-nodes-base.sort",
+                      "position":  [
+                                       2640,
+                                       80
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Grab the sorted batch of suppliers\nconst items = $input.all();\n\n// Loop through them and assign a rank based on their sorted position\nitems.forEach((item, index) =\u003e {\n    // Index 0 becomes Rank 1, Index 1 becomes Rank 2, etc.\n    item.json.batchRank = index + 1; \n});\n\nreturn items;"
+                                     },
+                      "id":  "4ee0b85c-07bd-4f44-a30e-8fa4167f5b4e",
+                      "name":  "Assign Leaderboard Rank",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       2864,
+                                       80
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "update",
+                                         "base":  {
+                                                      "__rl":  true,
+                                                      "mode":  "list",
+                                                      "value":  "YOUR-SUPPLIERS-BASE-ID"
+                                                  },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "YOUR-SUPPLIERS-TABLE-ID",
+                                                       "cachedResultUrl":  "https://airtable.com/YOUR-SUPPLIERS-BASE-ID/YOUR-SUPPLIERS-TABLE-ID",
+                                                       "cachedResultName":  "Imported table"
+                                                   },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "BatchRank":  "={{ $json.batchRank }}",
+                                                                       "ESG_Score":  "={{$json.breakdown.esgScore }}",
+                                                                       "Risk_Score":  "={{ $json.breakdown.riskScore }}",
+                                                                       "Total Score":  "={{ $json.finalScore }}",
+                                                                       "ESG Rationale":  "={{$json.aiReasoning.esg }}",
+                                                                       "Supplier Name":  "={{ $json.supplierName }}",
+                                                                       "Priority Applied":  "={{ $json.priorityApplied }}",
+                                                                       "Processing Status":  "Evaluated"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "id",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "readOnly":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "id",
+                                                                            "defaultMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Supplier Name",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Supplier Name",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Total Bid Price",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Total Bid Price",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Lead Time (Days)",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Lead Time (Days)",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "ESG Practices",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "ESG Practices",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Risk Mitigation Strategy",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Risk Mitigation Strategy",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Processing Status",
+                                                                            "type":  "options",
+                                                                            "display":  true,
+                                                                            "options":  [
+                                                                                            {
+                                                                                                "name":  "Pending",
+                                                                                                "value":  "Pending"
+                                                                                            },
+                                                                                            {
+                                                                                                "name":  "Evaluated",
+                                                                                                "value":  "Evaluated"
+                                                                                            }
+                                                                                        ],
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Processing Status",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Last Modified",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "readOnly":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Last Modified",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Total Score",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Total Score",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Priority Applied",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Priority Applied",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "ESG_Score",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "ESG_Score",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Risk_Score",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Risk_Score",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "ESG Rationale",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "ESG Rationale",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "BatchRank",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "BatchRank",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+                                                                                 "Supplier Name"
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+                                                         "updateAllMatches":  false
+                                                     }
+                                     },
+                      "id":  "92056a7b-9ae1-4c73-afca-47c7bc84f788",
+                      "name":  "Update Supplier Record",
+                      "type":  "n8n-nodes-base.airtable",
+                      "position":  [
+                                       3120,
+                                       176
+                                   ],
+                      "typeVersion":  2.2
+                  },
+                  {
+                      "parameters":  {
+                                         "otherOptions":  {
+
+                                                          }
+                                     },
+                      "id":  "1b45ca37-4814-4ef8-bf6b-c8d72694dbe4",
+                      "name":  "Broadcast Final Leaderboard",
+                      "type":  "n8n-nodes-base.slack",
+                      "position":  [
+                                       3120,
+                                       -32
+                                   ],
+                      "webhookId":  "50cfa2cc-d90f-46e0-a460-9c99f6b1d2ea",
+                      "executeOnce":  true,
+                      "typeVersion":  2.7
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Workflow Overview: AI-Powered Supplier RFP Ranking Engine\n\nThis workflow acts as an automated **Procurement Evaluation Engine** for the vendor selection process. It retrieves pending supplier submissions from Airtable, processes them through an AI model for qualitative analysis, and applies a dynamic mathematical weighting matrix based on current strategic priorities (such as Cost Reduction or ESG Focus). By automating the scoring and sorting of complex qualitative answers, it ensures objective, consistent, and strategy-aligned vendor selection while eliminating manual grading fatigue.\n\n## How it works\n\nThis workflow acts as an automated **Procurement Analyst** for your team. It reads your overarching global strategy settings and pulls a batch of pending supplier bids. It then uses AI to grade complex qualitative answers—like risk mitigation and sustainability practices—against strict, dynamically shifting rubrics.\nOnce the qualitative grading is complete, the engine applies a mathematical matrix to calculate a final weighted score, ranks all suppliers against each other to create a true leaderboard, and immediately broadcasts the final results to your database and communication channels.\n\n## Setup Steps\n\n* **Manual Trigger** — Start the workflow to initiate the batch evaluation process.\n\n\n* **Fetch Strategic Priority** — Retrieve the active business goal (e.g., ESG_Focus) from the Airtable global settings.\n\n\n* **Select Active Prompt** — Load the specific AI evaluation rubric matching the current strategic priority.\n\n\n* **Fetch Pending Suppliers** — Pull the batch of awaiting supplier RFP responses from the Airtable database.\n\n\n* **Batch Processing Loop** — Iterate through the batch to process each supplier submission individually.\n\n\n* **Evaluate Supplier (LLM)** — Use an AI model to qualitatively score ESG and Risk strategies based on the active prompt.\n\n\n* **Enforce JSON Schema** — Ensure the AI outputs strict numerical scores and corresponding reasonings.\n\n\n* **Calculate Weighted Score** — Apply a dynamic mathematical matrix to generate a final score out of 100.\n\n\n* **Sort by Score** — Organize the fully scored batch of suppliers from highest to lowest score.\n\n\n* **Assign Leaderboard Rank** — Stamp a sequential ranking number (1st, 2nd, 3rd) onto each supplier record.\n\n\n* **Update Supplier Record** — Push the final scores, AI reasoning, and rankings back into Airtable in a single batch update.\n\n\n* **Broadcast Final Leaderboard** — Send a formatted summary of the top-ranked suppliers to the procurement team via Slack.",
+                                         "height":  992,
+                                         "width":  1008
+                                     },
+                      "id":  "edfffb99-6b5f-443a-ba1f-f906bf4b0084",
+                      "name":  "Sticky Note4",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -560,
+                                       -160
+                                   ],
+                      "typeVersion":  1
+                  }
+              ],
+    "connections":  {
+                        "Prompts":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "System Prompt",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "Sort by Score":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Assign Leaderboard Rank",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "System Prompt":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Fetch Pending Suppliers",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Fetch Priority":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Prompts",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Start Workflow":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Fetch Priority",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Groq LLM Engine":  {
+                                                "ai_languageModel":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Evaluate Supplier (LLM)",
+                                                                                 "type":  "ai_languageModel",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                            },
+                        "Extract AI Scores":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Calculate Weighted Score",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Enforce JSON Schema":  {
+                                                    "ai_outputParser":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Evaluate Supplier (LLM)",
+                                                                                    "type":  "ai_outputParser",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                },
+                        "Batch Processing Loop":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Sort by Score",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ],
+                                                                   [
+                                                                       {
+                                                                           "node":  "Evaluate Supplier (LLM)",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Assign Leaderboard Rank":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Update Supplier Record",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Evaluate Supplier (LLM)":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Extract AI Scores",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Fetch Pending Suppliers":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Batch Processing Loop",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Calculate Weighted Score":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Batch Processing Loop",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "q3XLQmCI4zkLN2S4",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:56:16.215Z",
+                       "updatedAt":  "2026-12-26T19:56:16.215Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
