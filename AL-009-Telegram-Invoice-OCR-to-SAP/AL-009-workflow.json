@@ -1,0 +1,1078 @@
+{
+    "id":  "tBQ9vlPXezDniNjS",
+    "name":  "Turn Telegram invoice photos into SAP purchase invoices with LlamaIndex OCR",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:58:20.390Z",
+    "updatedAt":  "2026-12-26T20:16:42.316Z",
+    "isArchived":  false,
+    "versionId":  "cf959765-ef4b-4696-ac50-6ad39fde3155",
+    "versionCounter":  2,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "e5427883-6afb-414a-b5ff-aabdf57a38b3",
+                      "name":  "Wait",
+                      "webhookId":  "cf10aafb-0960-4990-9137-984ee800cdaa",
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1200,
+                                       112
+                                   ],
+                      "parameters":  {
+                                         "amount":  3
+                                     }
+                  },
+                  {
+                      "id":  "efc42140-b39b-4a64-a706-03545ab114bd",
+                      "name":  "Basic LLM Chain",
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.7,
+                      "position":  [
+                                       1424,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.markdown }}",
+                                         "hasOutputParser":  true,
+                                         "messages":  {
+                                                          "messageValues":  [
+                                                                                {
+                                                                                    "message":  "Eres un asistente experto en extracción y procesamiento de datos de documentos especializado en identificar con precisión los detalles claves de una factura"
+                                                                                },
+                                                                                {
+                                                                                    "type":  "HumanMessagePromptTemplate",
+                                                                                    "message":  "=Tu tarea: Extraer de cualquier texto de factura los siguientes campos, devolviendo los datos en un JSON estructurado y con máxima precisión:\n\nCampos a extraer:\nnombre_proveedor: Nombre del proveedor.\n\nruc_proveedor: RUC del proveedor.\n\ndireccion_proveedor: Dirección del proveedor.\n\nnumero_factura: Número de factura.\n\nfecha_emision: Fecha de emisión de la factura (formato YYYY-MM-DD).\n\ndetalle_productos: Lista de líneas de detalle de los productos o servicios facturados. Cada línea incluirá:\n\ncodigo\n\ndescripcion\n\ncantidad\n\nprecio\n\nsubtotal\n\nsubtotal_factura: Subtotal general de la factura.\n\ndescuento_factura: Descuento total de la factura.\n\ntotal_neto: Total neto de la factura.\n\nFormato de salida esperado:\nSi algún campo no existe, deberá devolverse como null.\nDevuelve siempre el JSON con los nombres exactos de las claves.\n\nEjemplo de salida esperado:\n\n{\n  \"nombre_proveedor\": \"Blockies Corporation\",\n  \"ruc_proveedor\": \"78787878-7\",\n  \"direccion_proveedor\": \"AV. DE LAS ARTES NORTE NRO. 310 (ESPALDA RAMBLA DE JAVIER PRADO) LIMA - LIMA - SAN BORJA\",\n  \"numero_factura\": \"00003\",\n  \"fecha_emision\": \"2025-04-15\",\n  \"detalle_productos\": [\n    {\n      \"codigo\": \"srv001\",\n      \"descripcion\": \"Servicio de Alquiler de Montacargas\",\n      \"cantidad\": 1,\n      \"precio\": 35.00,\n      \"subtotal\": 35.00\n    }\n  ],\n  \"subtotal_factura\": 35.00,\n  \"descuento_factura\": 0.00,\n  \"total_neto\": 35.00\n}\nInstrucciones adicionales:\nNo resumas, no expliques, no añadas comentarios, solo responde con el JSON.\n\nSi existen varias líneas de productos, incluir todas dentro del array \"detalle_productos\".\n\nNo redondees importes, extrae exactamente el valor mostrado.\n\nLas fechas deben estar siempre en formato YYYY-MM-DD."
+                                                                                }
+                                                                            ]
+                                                      },
+                                         "batching":  {
+
+                                                      }
+                                     }
+                  },
+                  {
+                      "id":  "675f7c00-9f0c-43a6-a090-770de85745eb",
+                      "name":  "OpenAI Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       1424,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-4o-mini"
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "24aacde9-07ff-4f89-a8ff-d922cf75d3b6",
+                      "name":  "No Operation, do nothing",
+                      "type":  "n8n-nodes-base.noOp",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       832
+                                   ],
+                      "parameters":  {
+
+                                     }
+                  },
+                  {
+                      "id":  "93f488bd-37e4-46f2-8f7a-ebde1c92d54c",
+                      "name":  "Split Out",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1856,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "fieldToSplitOut":  "output.detalle_productos",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "4a36170c-d2a3-46ca-9dd9-d70708ad098f",
+                      "name":  "Merge",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1824,
+                                       544
+                                   ],
+                      "parameters":  {
+                                         "mode":  "combine",
+                                         "combineBy":  "combineByPosition",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "11893510-7fc9-4af3-b4f4-0b78b82f2ac7",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -560,
+                                       464
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Waiting for an answer on telegram",
+                                         "height":  560,
+                                         "width":  3720
+                                     }
+                  },
+                  {
+                      "id":  "a046bea2-b6d2-4e5c-bfb5-c2c81a0e37d0",
+                      "name":  "Callback Waiting Answer",
+                      "webhookId":  "0176638b-4c2e-49a3-98b7-03d353a42dfc",
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -464,
+                                       640
+                                   ],
+                      "parameters":  {
+                                         "updates":  [
+                                                         "callback_query"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "10b6ea30-55c9-47ae-bbd3-411fbd5d4e4a",
+                      "name":  "Answer?",
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       -128,
+                                       640
+                                   ],
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "c3ae2bff-a96d-4f42-b0b3-e04f8ef372d1",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.callback_query.data }}",
+                                                                                                                    "rightValue":  "respuesta_si"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "SI"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "59ccf0b4-bb12-4c10-b289-354be138f96c",
+                                                                                                                    "operator":  {
+                                                                                                                                     "name":  "filter.operator.equals",
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.callback_query.data }}",
+                                                                                                                    "rightValue":  "respuesta_no"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "NO"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "1b9b1c4d-61ae-4897-b2e0-91e34ab7f194",
+                      "name":  "Connect to SAP",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "alwaysOutputData":  false,
+                      "position":  [
+                                       336,
+                                       528
+                                   ],
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{ $vars.url_sap }}Login",
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={\n       \"UserName\": \"{{ $vars.user_sap }}\",\n       \"Password\": \"{{ $vars.password_sap }}\",\n       \"CompanyDB\": \"{{ $vars.company_db }}\"\n}",
+                                         "options":  {
+                                                         "allowUnauthorizedCerts":  true
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "6e38efbf-ce8f-42fe-8113-dac02e1ec11b",
+                      "name":  "Get Header",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.6,
+                      "position":  [
+                                       736,
+                                       528
+                                   ],
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "",
+                                                           "cachedResultUrl":  "",
+                                                           "cachedResultName":  ""
+                                                       }
+                                     }
+                  },
+                  {
+                      "id":  "f9db48b8-1e04-47ae-9ae0-c362983d1eed",
+                      "name":  "Get Row Details",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.6,
+                      "alwaysOutputData":  false,
+                      "position":  [
+                                       1136,
+                                       688
+                                   ],
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "",
+                                                           "cachedResultUrl":  "",
+                                                           "cachedResultName":  ""
+                                                       }
+                                     }
+                  },
+                  {
+                      "id":  "08f3b9e7-ab3b-4aa4-9eae-87bc76aa2171",
+                      "name":  "Generate DocumentLines",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1456,
+                                       688
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const items = $input.all();  // capturamos todos los items que entran\nconst DocumentLines = [];\n\nfor (let i = 0; i \u003c items.length; i++) {\n  const item = items[i].json;\n\n  DocumentLines.push({\n    ItemCode: item.código,\n    Quantity: item.cantidad,\n    UnitPrice: item.precio\n  });\n}\n\nreturn [{ DocumentLines }];\n"
+                                     }
+                  },
+                  {
+                      "id":  "55220926-4466-403c-87e7-6f6eb424fb83",
+                      "name":  "Create JSON",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2160,
+                                       544
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const item = $json;\n\n// Construimos el objeto final para SAP\nreturn [{\n  DocDate: item.fecha_emision,\n  DocDueDate: item.fecha_emision,\n  CardCode: item.ruc_proveedor,\n  DocumentLines: item.DocumentLines\n}];"
+                                     }
+                  },
+                  {
+                      "id":  "08948e49-387b-4556-90c2-ce2800d8f3fe",
+                      "name":  "POST PurchaseInvoices",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       2560,
+                                       544
+                                   ],
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "={{ $vars.url_sap }}PurchaseInvoices",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "=B1SESSION={{ $(\u0027Connect to SAP\u0027).item.json.SessionId }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "contentType":  "raw",
+                                         "rawContentType":  "application/json",
+                                         "body":  "={{ JSON.stringify($json) }}",
+                                         "options":  {
+                                                         "allowUnauthorizedCerts":  true
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "9f853784-17f6-4a5b-ad70-ea2314b55475",
+                      "name":  "PurchaseInvoices created",
+                      "webhookId":  "95320f8c-8eed-4e4e-8bb5-4858292aefbb",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       2944,
+                                       544
+                                   ],
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Callback Waiting Answer\u0027).item.json.callback_query.message.chat.id }}",
+                                         "text":  "=PurchaseInvoice {{ $json.DocEntry }} creada en SAP correctamente",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "ed861a9f-4895-4f65-ab4a-22e6bb1566fd",
+                      "name":  "Trigger Receive Message",
+                      "webhookId":  "856dc1a3-e777-47c4-8825-864f503559ef",
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -416,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "updates":  [
+                                                         "message"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "44bdc267-20e2-4e4e-9135-ba91ece4eba7",
+                      "name":  "Capture Telegram Data",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       -160,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "b6e43e6c-452f-4747-b17c-2de6191fb0f0",
+                                                                                     "name":  "message.chat.id",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.message.chat.id }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "a82f3829-5ce1-4a94-b7e0-a1449f7a3da6",
+                                                                                     "name":  "message.chat",
+                                                                                     "type":  "object",
+                                                                                     "value":  "={{ $json.message.chat }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "619ffe10-2bea-4bda-a356-501562628bc5",
+                                                                                     "name":  "telegram.file_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.message.document.file_id }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "afbbdb8a-47e8-4b33-8f81-91989d1121af",
+                                                                                     "name":  "message.caption",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $(\u0027Trigger Receive Message\u0027).item.json.message.caption }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "28df7d68-81a2-4c4e-b9a5-1a0965f64cd0",
+                      "name":  "File Received",
+                      "webhookId":  "5ef2daf3-9cfe-460d-b790-bfb3259d1abb",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       80,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "chatId":  "={{ $json.message.chat.id }}",
+                                         "text":  "Hemos recibido tu documento y lo estamos procesando...",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "e6ace709-13a4-477f-8e0e-4bf99d6019ac",
+                      "name":  "Download File",
+                      "webhookId":  "8b0eca9b-3d70-464b-8163-a5afca27f958",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       304,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "resource":  "file",
+                                         "fileId":  "={{ $(\u0027Capture Telegram Data\u0027).item.json.telegram.file_id }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "0d4c7c38-97b6-488f-9248-7f3fc292c024",
+                      "name":  "Upload File LlamaIndex",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       512,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://api.cloud.llamaindex.ai/api/v1/parsing/upload",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "accept",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Authorization",
+                                                                                         "value":  "=Bearer {{ $vars.llamaindex_apikey }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "contentType":  "multipart-form-data",
+                                         "bodyParameters":  {
+                                                                "parameters":  [
+                                                                                   {
+                                                                                       "parameterType":  "formBinaryData",
+                                                                                       "name":  "file",
+                                                                                       "inputDataFieldName":  "data"
+                                                                                   }
+                                                                               ]
+                                                            },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "20b86dc6-6134-4e67-a119-93d528d4272c",
+                      "name":  "Validate Status LlamaIndex",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       752,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "url":  "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{ $json.id }}",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "accept",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Authorization",
+                                                                                         "value":  "=Bearer {{ $vars.llamaindex_apikey }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "70f6d92f-a609-48df-a971-4b2e6b753019",
+                      "name":  "Status?",
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       976,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "7005abbb-4094-4dde-9cc5-b973fe54a09e",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.status }}",
+                                                                                                                    "rightValue":  "SUCCESS"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "SUCCESS"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "b4bdda84-6e9d-44c9-a85c-fd87d7427765",
+                                                                                                                    "operator":  {
+                                                                                                                                     "name":  "filter.operator.equals",
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.status }}",
+                                                                                                                    "rightValue":  "PENDING"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "PENDING"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "6c582b17-a73a-4ef1-8700-6dc03850576e",
+                      "name":  "Get Results LlamaIndex",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       1200,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "url":  "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{ $json.id }}/result/markdown",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "accept",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Authorization",
+                                                                                         "value":  "=Bearer {{ $vars.llamaindex_apikey }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "cc27a299-bf08-449e-b81d-20beb6ebc838",
+                      "name":  "Structured Output Parser (Example)",
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       1632,
+                                       64
+                                   ],
+                      "parameters":  {
+                                         "jsonSchemaExample":  "{\n  \"nombre_proveedor\": \"Blockies Corporation\",\n  \"ruc_proveedor\": \"78787878-7\",\n  \"direccion_proveedor\": \"AV. DE LAS ARTES NORTE NRO. 310 (ESPALDA RAMBLA DE JAVIER PRADO) LIMA - LIMA - SAN BORJA\",\n  \"numero_factura\": \"00003\",\n  \"fecha_emision\": \"2025-04-15\",\n  \"detalle_productos\": [\n    {\n      \"codigo\": \"srv001\",\n      \"descripcion\": \"Servicio de Alquiler de Montacargas\",\n      \"cantidad\": 1,\n      \"precio\": 35.00,\n      \"subtotal\": 35.00\n    }\n  ],\n  \"subtotal_factura\": 35.00,\n  \"descuento_factura\": 0.00,\n  \"total_neto\": 35.00\n}"
+                                     }
+                  },
+                  {
+                      "id":  "7c44e9e3-0ee3-4ccb-adda-3fd247b945c1",
+                      "name":  "Detail",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.6,
+                      "position":  [
+                                       2064,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  ""
+                                                       }
+                                     }
+                  },
+                  {
+                      "id":  "18e72e3b-5018-4117-836a-ba9f6b6a8206",
+                      "name":  "Header",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.6,
+                      "executeOnce":  true,
+                      "position":  [
+                                       2192,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  ""
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  ""
+                                                       }
+                                     }
+                  },
+                  {
+                      "id":  "131b0c2e-3855-422e-8e12-e86390471853",
+                      "name":  "¿Upload to SAP?",
+                      "webhookId":  "cfb64346-aea2-4aa5-a815-6c3220a93f83",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "executeOnce":  true,
+                      "position":  [
+                                       2480,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Capture Telegram Data\u0027).item.json.message.chat.id }}",
+                                         "text":  "=¿Quieres enviar los datos a SAP?",
+                                         "replyMarkup":  "inlineKeyboard",
+                                         "inlineKeyboard":  {
+                                                                "rows":  [
+                                                                             {
+                                                                                 "row":  {
+                                                                                             "buttons":  [
+                                                                                                             {
+                                                                                                                 "text":  "Si",
+                                                                                                                 "additionalFields":  {
+                                                                                                                                          "callback_data":  "respuesta_si"
+                                                                                                                                      }
+                                                                                                             },
+                                                                                                             {
+                                                                                                                 "text":  "No",
+                                                                                                                 "additionalFields":  {
+                                                                                                                                          "callback_data":  "respuesta_no"
+                                                                                                                                      }
+                                                                                                             }
+                                                                                                         ]
+                                                                                         }
+                                                                             }
+                                                                         ]
+                                                            },
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "1a3ca0a3-304a-46ab-9912-f7907911ea0b",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -544,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Send data and OCR with LlamaIndex\n",
+                                         "height":  540,
+                                         "width":  3280,
+                                         "color":  7
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "Wait":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "Validate Status LlamaIndex",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Merge":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Create JSON",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Detail":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "Header",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Header":  {
+                                       "main":  [
+                                                    [
+                                                        {
+                                                            "node":  "¿Upload to SAP?",
+                                                            "type":  "main",
+                                                            "index":  0
+                                                        }
+                                                    ]
+                                                ]
+                                   },
+                        "Answer?":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "Connect to SAP",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ],
+                                                     [
+                                                         {
+                                                             "node":  "No Operation, do nothing",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "Status?":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "Get Results LlamaIndex",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ],
+                                                     [
+                                                         {
+                                                             "node":  "Wait",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "Split Out":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Detail",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Get Header":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Get Row Details",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            },
+                                                            {
+                                                                "node":  "Merge",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Create JSON":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "POST PurchaseInvoices",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Download File":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Upload File LlamaIndex",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "File Received":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Download File",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Connect to SAP":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Get Header",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Basic LLM Chain":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Split Out",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Get Row Details":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Generate DocumentLines",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "OpenAI Chat Model":  {
+                                                  "ai_languageModel":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Basic LLM Chain",
+                                                                                   "type":  "ai_languageModel",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                              },
+                        "Capture Telegram Data":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "File Received",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "POST PurchaseInvoices":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "PurchaseInvoices created",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Generate DocumentLines":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Merge",
+                                                                            "type":  "main",
+                                                                            "index":  1
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Get Results LlamaIndex":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Basic LLM Chain",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Upload File LlamaIndex":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Validate Status LlamaIndex",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Callback Waiting Answer":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Answer?",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Trigger Receive Message":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Capture Telegram Data",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Validate Status LlamaIndex":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Status?",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Structured Output Parser (Example)":  {
+                                                                   "ai_outputParser":  [
+                                                                                           [
+                                                                                               {
+                                                                                                   "node":  "Basic LLM Chain",
+                                                                                                   "type":  "ai_outputParser",
+                                                                                                   "index":  0
+                                                                                               }
+                                                                                           ]
+                                                                                       ]
+                                                               }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "tBQ9vlPXezDniNjS",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:58:20.392Z",
+                       "updatedAt":  "2026-12-26T19:58:20.392Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
