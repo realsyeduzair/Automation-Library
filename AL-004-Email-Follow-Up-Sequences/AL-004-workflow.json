@@ -1,0 +1,1109 @@
+{
+    "id":  "9asFHOivofQ4scNK",
+    "name":  "Email follow-up sequences from Google Sheets",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:56:50.755Z",
+    "updatedAt":  "2026-12-26T20:14:07.192Z",
+    "isArchived":  false,
+    "versionId":  "af470e78-d09d-46ae-964f-57c2241fd0ff",
+    "versionCounter":  2,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "9056ab27-6851-4156-9e22-5d91eea07e07",
+                      "name":  "Update last contacted time",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       1504,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "operation":  "update",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "url",
+                                                            "value":  "={{ $(\u0027Settings\u0027).item.json.sheet_url }}"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "url",
+                                                           "value":  "={{ $(\u0027Settings\u0027).item.json.sheet_url }}"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "row_number":  "={{ $(\u0027To email?\u0027).item.json.row_number }}",
+                                                                       "first_emailed":  "={{ $now.format(\u0027yyyy-MM-dd\u0027) }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "email",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "email",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "first_emailed",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "first_emailed",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "name",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "name",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "company",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "company",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "row_number",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "row_number",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+                                                                                 "row_number"
+                                                                             ]
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "45b45053-3cc3-4b5c-92e4-7f7535b14ec2",
+                      "name":  "Set message template",
+                      "disabled":  true,
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       624,
+                                       1120
+                                   ],
+                      "parameters":  {
+                                         "fields":  {
+                                                        "values":  [
+                                                                       {
+                                                                           "name":  "message_template",
+                                                                           "stringValue":  "={{ $(\u0027Email sequence\u0027).first().json.emails[0].message }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "email",
+                                                                           "stringValue":  "user@example.com"
+                                                                       },
+                                                                       {
+                                                                           "name":  "name",
+                                                                           "stringValue":  "Daffyd"
+                                                                       },
+                                                                       {
+                                                                           "name":  "company",
+                                                                           "stringValue":  "Davey Enterprises"
+                                                                       },
+                                                                       {
+                                                                           "name":  "subject",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.subject }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "sender_name",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.sender_name }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "mail_id",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.mail_id }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "mail_seq",
+                                                                           "stringValue":  "0"
+                                                                       }
+                                                                   ]
+                                                    },
+                                         "include":  "none",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "7dac4564-f119-484b-8d7f-0f4aaa841b1d",
+                      "name":  "Email sequence",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       112,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "mode":  "raw",
+                                         "jsonOutput":  "{\n  \"emails\": [\n    {\n      \"message\": \"Hi {name}, hope you\u0027re well!\u003cbr /\u003e\\n\u003cbr /\u003e\\nYou\u0027re doing some great things at {company}, and I wanted to touch base to see if you wanted to chat.\u003cbr /\u003e\\n\u003cbr /\u003e\\nWould it make sense to jump on a quick call?\u003cbr /\u003e\\n\u003cbr /\u003e\\nRegards,\u003cbr /\u003e\\n\u003cbr /\u003e\\nYOUR NAME\u003cbr /\u003e\\n\",\n      \"send_on_day\": 0\n    },\n    {\n      \"message\": \"Hi {name},\u003cbr /\u003e\\n\u003cbr /\u003e\\nJust wanted to follow up on this, since it would be great to talk.\u003cbr /\u003e\\n\u003cbr /\u003e\\nRegards,\u003cbr /\u003e\\n\u003cbr /\u003e\\nYOUR NAME\u003cbr /\u003e\\n\",\n      \"send_on_day\": 3\n    },\n    {\n      \"message\": \"Just thought I\u0027d give this one last try :)\u003cbr /\u003e\\n\u003cbr /\u003e\\nYOUR NAME\\n\",\n      \"send_on_day\": 8\n    }\n  ]\n}\n",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "1576226b-76d8-4495-a03e-921ae4aa4c2a",
+                      "name":  "Fill message placeholders",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       832,
+                                       1120
+                                   ],
+                      "parameters":  {
+                                         "mode":  "runOnceForEachItem",
+                                         "jsCode":  "function extractPlaceholders(str) {\n    // Regular expression to match placeholders\n    // It matches any alphanumeric character including dashes and underscores between {}\n    const regex = /\\{([a-zA-Z0-9_-]+)\\}/g;\n    \n    // Set to store unique placeholders\n    const uniquePlaceholders = new Set();\n\n    // Extract and store unique placeholders\n    let match;\n    while ((match = regex.exec(str)) !== null) {\n        uniquePlaceholders.add(match[1]);\n    }\n\n    // Convert the Set to an array and return\n    return Array.from(uniquePlaceholders);\n}\n\nlet placeholders = Object.keys(item.json.placeholders)\nconsole.log(placeholders)\n\n// Substitute all the placeholders in the message\n  item.json.message = item.json.message_template\n  for (let key of extractPlaceholders(item.json.message_template)) {\n    if(!placeholders.includes(key)) throw new Error(`Missing data for placeholder \u0027{${key}}\u0027`)\n    const regex = new RegExp(`\\\\{${key}\\\\}`, \u0027g\u0027); // Create a regex to match the exact word surrounded by {}\n    item.json.message = item.json.message.replaceAll(regex, item.json.placeholders[key]);\n  }\n\nreturn item"
+                                     }
+                  },
+                  {
+                      "id":  "8c5962a9-c211-4617-95bf-8a40ddd8a177",
+                      "name":  "Compose message",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1056,
+                                       1120
+                                   ],
+                      "parameters":  {
+                                         "fields":  {
+                                                        "values":  [
+                                                                       {
+                                                                           "name":  "message",
+                                                                           "stringValue":  "=\u003cspan data-cam=\u0027{{ $json.mail_id }}\u0027 data-seq=\u0027{{ $json.mail_seq }}\u0027 data-ph=\u0027{{ JSON.stringify($json.placeholders) }}\u0027\u003e\u003c/span\u003e{{ $json.message }}"
+                                                                       }
+                                                                   ]
+                                                    },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "4d4b89cc-c493-40a2-aa36-9d0009a86ab7",
+                      "name":  "Get previous message threads",
+                      "webhookId":  "5ac5381d-e205-44ed-860d-773bc3829edf",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       400,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "resource":  "thread",
+                                         "returnAll":  true,
+                                         "filters":  {
+                                                         "q":  "=subject:{{ $json.subject }} after:{{ $now.minus({\u0027days\u0027: $json.emails.last().send_on_day+1}).toSQL().substr(0, 10) }}"
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "d16ba167-8ebc-446e-8eb8-5d6418474b2d",
+                      "name":  "Get thread details",
+                      "webhookId":  "82935e5b-4998-453d-ad8d-b1fd10020272",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2,
+                      "position":  [
+                                       624,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "resource":  "thread",
+                                         "operation":  "get",
+                                         "threadId":  "={{ $json.id }}",
+                                         "simple":  false,
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "b9018493-915d-4498-8e42-2534c1aff290",
+                      "name":  "Classify threads",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1056,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "// Because emails are sent slightly after the schedule trigger runs, we\u0027ll end up waiting an extra day to send unless we take into account the execution time of the workflow\nlet buffer_mins = 20\n\nlet templates = $(\u0027Email sequence\u0027).first().json.emails\n\nfunction next_sequence_number(messages, mail_id, sender_name) {\n  for (let i = 0; i \u003c messages.length; i++) {\n    if(!(\u0027html\u0027 in messages[i])) return -1;\n    let in_campaign = messages[i].html.includes(\"data-cam=\u0027\"+mail_id+\"\u0027\")\n    let valid_seq = messages[i].html.includes(\"data-seq=\u0027\"+i+\"\u0027\")\n    let from_us = messages[i].From.includes(sender_name)\n    console.log(in_campaign + \", \" + valid_seq + \", \" + from_us)\n    if(!(from_us \u0026\u0026 in_campaign \u0026\u0026 valid_seq)) {\n      return -1;\n    }\n  }\n  return messages.length;\n}\n\n\nfor (const item of $input.all()) {\n  item.json.first_message_at = DateTime.fromMillis($(\u0027Get thread details\u0027).item.json.messages[0].internalDate*1)\n  item.json.days_since_first_message = DateTime.now().diff(item.json.first_message_at, \u0027days\u0027).days\n  item.json.next_sequence_number = next_sequence_number(\n    item.json.messages,\n    $(\u0027Settings\u0027).first().json.mail_id,\n    $(\u0027Settings\u0027).first().json.sender_name\n  );\n  item.json.next_message_due = (\n    item.json.next_sequence_number \u003e 0\n    \u0026\u0026 item.json.next_sequence_number \u003c templates.length\n    \u0026\u0026 templates[item.json.next_sequence_number].send_on_day \u003c= item.json.days_since_first_message + (buffer_mins/60/24)\n  )\n\n  // Retrieve the placeholder values from the snippet, for use in future messages\n  const ph_matches = item.json.messages[0].snippet.match(/data-ph=\u0027([^\u0027]*)\u0027/)\n  if(ph_matches?.length \u003e 1) {\n    const placeholders = JSON.parse(ph_matches[1])\n    for(key of placeholders.keys()) {\n      item.json[key] = placeholders[key]\n    }\n  }\n\n}\n\nreturn $input.all();"
+                                     }
+                  },
+                  {
+                      "id":  "683194f9-c81d-4cc7-a2b9-e51e7f21ce76",
+                      "name":  "Next message due?",
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1280,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "00cf6401-f45a-4496-803c-70a5b2d7daf5",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.next_message_due }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "5726a33f-fa0f-497f-9098-08014fe66a28",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1024,
+                                       432
+                                   ],
+                      "parameters":  {
+                                         "content":  "A follow-up is due when:\n- every message in the thread is still automated (no one has replied yet)\n- enough time has passed since the last message for the next one to be sent",
+                                         "height":  344.96230939963334,
+                                         "width":  181.66573318934627,
+                                         "color":  7
+                                     }
+                  },
+                  {
+                      "id":  "41330494-4dc5-4bf6-9dc7-a90543fcb081",
+                      "name":  "Execute Workflow Trigger",
+                      "type":  "n8n-nodes-base.executeWorkflowTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       400,
+                                       1120
+                                   ],
+                      "parameters":  {
+
+                                     }
+                  },
+                  {
+                      "id":  "8da4f58a-df25-4090-a0b2-ee0015d072c1",
+                      "name":  "Replying?",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1280,
+                                       1120
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "dc8ec88f-daef-46be-b3da-1407d5e1c0b1",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "exists",
+                                                                                                    "singleValue":  true
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.reply_message_id }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "f5a961ef-4c15-4e71-bc43-235b7105bebe",
+                      "name":  "Send new message",
+                      "webhookId":  "47e72a20-71fd-4de0-9500-46f95a8f012a",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       1504,
+                                       1248
+                                   ],
+                      "parameters":  {
+                                         "sendTo":  "={{ $json.to_email }}",
+                                         "subject":  "={{ $json.subject }}",
+                                         "message":  "={{ $json.message }}",
+                                         "options":  {
+                                                         "appendAttribution":  false,
+                                                         "senderName":  "={{ $json.sender_name }}"
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "7be01768-2fd3-4094-a6dd-5998aee3497b",
+                      "name":  "Call message send sub-workflow",
+                      "type":  "n8n-nodes-base.executeWorkflow",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1936,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "workflowId":  "={{ $workflow.id }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "401f5b31-862c-4d36-a5f7-ee8b1e9ba5d6",
+                      "name":  "Prepare reply params",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       1504,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "fields":  {
+                                                        "values":  [
+                                                                       {
+                                                                           "name":  "message_template",
+                                                                           "stringValue":  "={{ $(\u0027Email sequence\u0027).first().json.emails[$json.next_sequence_number].message }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "reply_message_id",
+                                                                           "stringValue":  "={{ $json.messages.last().id }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "sender_name",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.sender_name }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "mail_id",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.mail_id }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "mail_seq",
+                                                                           "stringValue":  "={{ $json.next_sequence_number }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "to",
+                                                                           "stringValue":  "={{ $json.messages[0].To }}"
+                                                                       }
+                                                                   ]
+                                                    },
+                                         "include":  "none",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "3c7b78a7-e9c6-4f48-bb99-c03077ca1db6",
+                      "name":  "Prepare first message params",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       832,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "fields":  {
+                                                        "values":  [
+                                                                       {
+                                                                           "name":  "message_template",
+                                                                           "stringValue":  "={{ $(\u0027Email sequence\u0027).first().json.emails[0].message }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "to_email",
+                                                                           "stringValue":  "={{ $(\u0027Get emails\u0027).item.json[$(\u0027Settings\u0027).item.json.email_column_name] }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "subject",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.subject }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "sender_name",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.sender_name }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "mail_id",
+                                                                           "stringValue":  "={{ $(\u0027Settings\u0027).item.json.mail_id }}"
+                                                                       },
+                                                                       {
+                                                                           "name":  "mail_seq",
+                                                                           "stringValue":  "0"
+                                                                       }
+                                                                   ]
+                                                    },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "fa52029b-93a7-4f25-b1e4-60ad7d14cf0f",
+                      "name":  "Sticky Note4",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       352,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "content":  "Required Google Sheet columns:\n- `email`\n- `first_emailed` (leave blank; filled in automatically)\n- one column per placeholder used in the email sequence",
+                                         "height":  410.4105111871959,
+                                         "width":  181.66573318934627,
+                                         "color":  7
+                                     }
+                  },
+                  {
+                      "id":  "17ce687a-339d-4390-b3d4-eb5a11aa6b6a",
+                      "name":  "Call message send sub-workflow1",
+                      "type":  "n8n-nodes-base.executeWorkflow",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1280,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "workflowId":  "={{ $workflow.id }}",
+                                         "mode":  "each",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "0aa7cc7c-a88e-46de-85b6-71a690970a07",
+                      "name":  "To email?",
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2,
+                      "position":  [
+                                       624,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "eeec5901-5ff0-47b1-926b-e93097d64434",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.first_emailed.isEmpty() }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "d26d7465-3dc4-4e37-a6bd-a443c0b0a462",
+                      "name":  "Decode messages",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       832,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "// TODO: Some messages have an empty payload and a parts field instead (containing an array)\n\nfor (const item of $input.all()) {\n  for (const message of item.json.messages) {\n    console.log(\u0027message\u0027, message.payload.body.data || \"\")\n    let buffer = Buffer.from(message.payload.body.data || \"\", \"base64\");\n    message.html = buffer.toString(\"utf8\")\n  }\n}\n\nreturn $input.all();"
+                                     }
+                  },
+                  {
+                      "id":  "d13e513f-66ce-4ac5-8cf2-cb5aaa91e5e9",
+                      "name":  "Decode placeholder values",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1712,
+                                       624
+                                   ],
+                      "parameters":  {
+                                         "mode":  "runOnceForEachItem",
+                                         "jsCode":  "const html = $(\u0027Decode messages\u0027).item.json.messages[0].html\nconst matches = html.match(/data-ph=\u0027([^\u0027]*)\u0027/)\nlet placeholders = {}\nif(matches?.length \u003e 0) {\n  ph = JSON.parse(matches[1])\n  for(k of Object.keys(ph)) {\n    placeholders[k] = ph[k]\n  }\n}\nitem.json.placeholders = placeholders\n\nreturn item;"
+                                     }
+                  },
+                  {
+                      "id":  "451de5eb-c7b6-4863-ba1a-6eee89e2f2e3",
+                      "name":  "Package placeholder values",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1056,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "mode":  "runOnceForEachItem",
+                                         "jsCode":  "function extractPlaceholders(str) {\n    // Regular expression to match placeholders\n    // It matches any alphanumeric character including dashes and underscores between {}\n    const regex = /\\{([a-zA-Z0-9_-]+)\\}/g;\n    \n    // Set to store unique placeholders\n    const uniquePlaceholders = new Set();\n\n    // Extract and store unique placeholders\n    let match;\n    while ((match = regex.exec(str)) !== null) {\n        uniquePlaceholders.add(match[1]);\n    }\n\n    // Convert the Set to an array and return\n    return Array.from(uniquePlaceholders);\n}\n\n\n// Gather all the placeholder values for passing on\nconst all_ph_raw = $(\u0027Email sequence\u0027).first().json.emails.flatMap(e =\u003e extractPlaceholders(e.message))\nconst all_ph = [...new Set(all_ph_raw)];\nlet placeholders = {}\nfor(ph of all_ph) {\n  if($(\u0027Get emails\u0027).item.json[ph] == undefined) throw new Error(`Message placeholder \u0027{${ph}}\u0027 requires a column called \u0027${ph}\u0027 in the Google Sheet`)\n  placeholders[ph] = $(\u0027Get emails\u0027).item.json[ph]\n}\n\nitem.json.placeholders = placeholders\n\nreturn item;"
+                                     }
+                  },
+                  {
+                      "id":  "73baa97a-56a6-4a5a-bab2-1b9a51dceb74",
+                      "name":  "Settings",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.3,
+                      "position":  [
+                                       -96,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "5e327a1d-3f2e-40f1-aaa1-9ce888349eb0",
+                                                                                     "name":  "sheet_url",
+                                                                                     "type":  "string",
+                                                                                     "value":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-ID/edit#gid=0"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "3255270a-3ac2-4c59-8215-ea79256b55cc",
+                                                                                     "name":  "subject",
+                                                                                     "type":  "string",
+                                                                                     "value":  "My amazing campaign"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "76b40b74-acef-49f1-a0e2-0be9a461319a",
+                                                                                     "name":  "sender_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "YOUR NAME"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "4532eb84-5ebc-4011-8c65-d97aeae21256",
+                                                                                     "name":  "email_column_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "email"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "83de0ceb-39ec-426a-afba-13d66bce101d",
+                                                                                     "name":  "mail_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "123456"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "9f4a8a87-1419-445b-bb89-7e651c1e260d",
+                      "name":  "Reply to message",
+                      "webhookId":  "fd7b5b94-6358-465d-9f2d-45ad7667ca95",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1504,
+                                       1024
+                                   ],
+                      "parameters":  {
+                                         "operation":  "reply",
+                                         "messageId":  "={{ $json.reply_message_id }}",
+                                         "message":  "={{ $json.message }}",
+                                         "options":  {
+                                                         "senderName":  "YOUR NAME"
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "257bcb0a-2fda-4f50-86b7-c19a48bb10e5",
+                      "name":  "Get emails",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       400,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "url",
+                                                            "value":  "={{ $(\u0027Settings\u0027).item.json.sheet_url }}"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "url",
+                                                           "value":  "={{ $(\u0027Settings\u0027).item.json.sheet_url }}"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "7da07e3d-60ff-4202-815e-a60706d50135",
+                      "name":  "Sticky Note5",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Send initial emails",
+                                         "height":  515.1374038700677,
+                                         "width":  1790.5345476157208,
+                                         "color":  7
+                                     }
+                  },
+                  {
+                      "id":  "ad45fc7e-217c-413c-a796-7fb088d2eed9",
+                      "name":  "Sticky Note6",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       368
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Send follow-up emails when due",
+                                         "height":  515.1374038700677,
+                                         "width":  1797.4980261229769,
+                                         "color":  7
+                                     }
+                  },
+                  {
+                      "id":  "cb0747b4-d5d5-43a9-b31f-65e93475d01c",
+                      "name":  "Sticky Note7",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       928
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Sub-workflow for sending emails\n\nCalled by the sections above - you shouldn\u0027t need to touch it.",
+                                         "height":  515.1374038700677,
+                                         "width":  1797.4980261229769,
+                                         "color":  7
+                                     }
+                  },
+                  {
+                      "id":  "1ad3f2eb-0b88-48cc-b00d-bc9f9429acfe",
+                      "name":  "Every hour",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -560,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "hours",
+                                                                           "triggerAtMinute":  12
+                                                                       }
+                                                                   ]
+                                                  }
+                                     }
+                  },
+                  {
+                      "id":  "c98be7e2-8b01-42d2-b92d-014c82bb223d",
+                      "name":  "Sticky Note3",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1232,
+                                       960
+                                   ],
+                      "parameters":  {
+                                         "content":  "If `reply_message_id` is set, this replies to that message. Otherwise it sends a new message to the address in the `email` field.",
+                                         "height":  306.5470605243249,
+                                         "width":  181.66573318934627,
+                                         "color":  7
+                                     }
+                  },
+                  {
+                      "id":  "ca389fa4-ce6a-4ed1-8326-bb83a8f50420",
+                      "name":  "Don\u0027t email on weekends",
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -336,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "195ce0cf-9d25-4e02-9f20-aa6edbc2d561",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "false",
+                                                                                                    "singleValue":  true
+                                                                                                },
+                                                                                   "leftValue":  "={{ $now.isWeekend() }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "6b2775b8-90a0-49f7-97b7-1b2305cd60cf",
+                      "name":  "Sticky Note8",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -144,
+                                       -112
+                                   ],
+                      "parameters":  {
+                                         "content":  "# Getting started\n\n1. Clone [this Google worksheet](https://docs.google.com/spreadsheets/d/YOUR-SHEET-ID/edit#gid=0) and paste its URL into the \u0027Settings\u0027 node (and adjust any other settings there).\n2. Adjust the emails in the \u0027Email Sequence\u0027 node. Set how many days to wait after each previous email; note that the emails are in HTML format.",
+                                         "height":  418.96364526464185,
+                                         "width":  404.04123613412946
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "Settings":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Email sequence",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Replying?":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Reply to message",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ],
+                                                       [
+                                                           {
+                                                               "node":  "Send new message",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "To email?":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Prepare first message params",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Every hour":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Don\u0027t email on weekends",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Get emails":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "To email?",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Email sequence":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Get previous message threads",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                },
+                                                                {
+                                                                    "node":  "Get emails",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Compose message":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Replying?",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Decode messages":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Classify threads",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Classify threads":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Next message due?",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Next message due?":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Prepare reply params",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Get thread details":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Decode messages",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Prepare reply params":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Decode placeholder values",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Set message template":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Fill message placeholders",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Don\u0027t email on weekends":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "Settings",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "Execute Workflow Trigger":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Set message template",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Decode placeholder values":  {
+                                                          "main":  [
+                                                                       [
+                                                                           {
+                                                                               "node":  "Call message send sub-workflow",
+                                                                               "type":  "main",
+                                                                               "index":  0
+                                                                           }
+                                                                       ]
+                                                                   ]
+                                                      },
+                        "Fill message placeholders":  {
+                                                          "main":  [
+                                                                       [
+                                                                           {
+                                                                               "node":  "Compose message",
+                                                                               "type":  "main",
+                                                                               "index":  0
+                                                                           }
+                                                                       ]
+                                                                   ]
+                                                      },
+                        "Package placeholder values":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "Call message send sub-workflow1",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "Get previous message threads":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "Get thread details",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "Prepare first message params":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "Package placeholder values",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "Call message send sub-workflow1":  {
+                                                                "main":  [
+                                                                             [
+                                                                                 {
+                                                                                     "node":  "Update last contacted time",
+                                                                                     "type":  "main",
+                                                                                     "index":  0
+                                                                                 }
+                                                                             ]
+                                                                         ]
+                                                            }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "9asFHOivofQ4scNK",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:56:50.757Z",
+                       "updatedAt":  "2026-12-26T19:56:50.757Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
