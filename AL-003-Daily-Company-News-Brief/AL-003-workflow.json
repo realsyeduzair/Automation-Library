@@ -1,0 +1,393 @@
+{
+    "id":  "hH8DJLGmoEccFhk4",
+    "name":  "Daily company news brief before meetings",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:57:26.301Z",
+    "updatedAt":  "2026-12-26T20:13:39.414Z",
+    "isArchived":  false,
+    "versionId":  "bfea45a1-ce77-446a-83fb-e5f78e446dac",
+    "versionCounter":  2,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "8cf38e6f-e1cb-41a5-962e-7a39828f473c",
+                      "name":  "Setup",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       -336,
+                                       192
+                                   ],
+                      "parameters":  {
+                                         "fields":  {
+                                                        "values":  [
+                                                                       {
+                                                                           "name":  "apiKey",
+                                                                           "stringValue":  "YOUR NEWS API KEY"
+                                                                       },
+                                                                       {
+                                                                           "name":  "newsAge",
+                                                                           "type":  "numberValue",
+                                                                           "numberValue":  "10"
+                                                                       },
+                                                                       {
+                                                                           "name":  "maxArticles",
+                                                                           "stringValue":  "20"
+                                                                       },
+                                                                       {
+                                                                           "name":  "emails"
+                                                                       }
+                                                                   ]
+                                                    },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "ba31f060-884a-4868-9e74-d41ec171a3a7",
+                      "name":  "Extract company name",
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.2,
+                      "position":  [
+                                       336,
+                                       -16
+                                   ],
+                      "parameters":  {
+                                         "fields":  {
+                                                        "values":  [
+                                                                       {
+                                                                           "name":  "companyName",
+                                                                           "stringValue":  "={{ $json.summary.toLowerCase().replace(\u0027meeting with\u0027, \u0027\u0027).replace(\u0027call with\u0027, \u0027\u0027).trim() }}"
+                                                                       }
+                                                                   ]
+                                                    },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "59e731ca-e7bc-4f1f-bb0b-d13b1d5099c2",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -560,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "### Latest company news before a call\n\nFor every meeting on today\u0027s calendar, this workflow pulls the latest news about the meeting\u0027s company and emails it to you, so you walk into every call informed about your leads and partners.",
+                                         "height":  192,
+                                         "width":  436,
+                                         "color":  4
+                                     }
+                  },
+                  {
+                      "id":  "68d01414-6bd2-45dc-96bf-73d9082e9ae8",
+                      "name":  "Every morning @ 7",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -560,
+                                       192
+                                   ],
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "triggerAtHour":  7
+                                                                       }
+                                                                   ]
+                                                  }
+                                     }
+                  },
+                  {
+                      "id":  "bafa488e-18f4-4ec4-880a-7abe860c487b",
+                      "name":  "Filter meetings",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2,
+                      "position":  [
+                                       80,
+                                       192
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "or",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "bcfb06b1-d365-43a8-9802-869529baca98",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "startsWith"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.summary.toLowerCase() }}",
+                                                                                   "rightValue":  "call with"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "4ea43ccf-d586-4985-87db-fc1e9f734351",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "startsWith"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.summary.toLowerCase() }}",
+                                                                                   "rightValue":  "meeting with"
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "944246d8-eb3f-4a14-ab97-5348fcec03f8",
+                      "name":  "Get latest news",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.1,
+                      "position":  [
+                                       544,
+                                       -16
+                                   ],
+                      "parameters":  {
+                                         "url":  "=https://newsapi.org/v2/everything?apiKey={{ $(\u0027Setup\u0027).first().json.apiKey }}\u0026q={{ $json.companyName }}\u0026from={{ DateTime.now().minus({ days: $(\u0027Setup\u0027).first().json.newsAge }).toFormat(\u0027yyyy-MM-dd\u0027) }}\u0026sortBy=publishedAt\u0026language=en\u0026pageSize={{ $(\u0027Setup\u0027).first().json.maxArticles }}\u0026searchIn=title",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "47348740-93c6-4c6d-ab20-2b33bd32768c",
+                      "name":  "Format for email",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       736,
+                                       -16
+                                   ],
+                      "parameters":  {
+                                         "mode":  "runOnceForEachItem",
+                                         "jsCode":  "let html = `\u003ctable style=\"width: 100%\"\u003e`;\nhtml += \u0027\u003c/table\u003e\u0027;\n\nfor(article of $input.item.json.articles) {\n  console.log(article)\n  html += `\n    \u003ctr\u003e\n      \u003ctd style=\"display: flex; background-color: #f2f4f8; font-family: sans-serif; padding: 0.3em 0.5em\"\u003e\n        \u003cdiv style=\"padding: 1em\"\u003e\n          \u003ca style=\"display: block; margin-bottom: 10px; font-size: 1.2em\" href=\"${article.url}\"\u003e${article.title}\u003c/a\u003e\n          \u003ci\u003e\n            ${article.description ? article.description : article.content}\n          \u003c/i\u003e\n          \u003cdiv style=\"margin-top: 1em\"\u003e\n            ${ article.source?.name ? \u0027\u003cb\u003eSource:\u003c/b\u003e \u0027 + article.source?.name : \u0027\u0027 }\n          \u003c/div\u003e\n        \u003c/div\u003e\n      \u003c/td\u003e\n    \u003c/tr\u003e\n  `\n}\nreturn { \"html\": html };"
+                                     }
+                  },
+                  {
+                      "id":  "3ad6de3c-7ec1-4712-b15b-3bac4d45834b",
+                      "name":  "Send news",
+                      "webhookId":  "ed1da3f4-e42e-4a43-8631-8d8eb8f82060",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       944,
+                                       -16
+                                   ],
+                      "parameters":  {
+                                         "sendTo":  "={{ $(\u0027Setup\u0027).first().json.emails }}",
+                                         "subject":  "=Latest news for \u0027{{ $(\u0027Extract company name\u0027).item.json.summary }}\u0027",
+                                         "message":  "={{ $json.html }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "c908c342-aa4b-47e1-a158-74c6c45a316d",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -400,
+                                       144
+                                   ],
+                      "parameters":  {
+                                         "content":  "### Configure this workflow\n\n1. `apiKey` - your API key for [News API](https://newsapi.org)\n2. `newsAge` - how old news may be, in days\n3. `maxArticles` - how many articles to send (max 100)\n4. `emails` - comma-separated list of recipients",
+                                         "height":  511.499984507795
+                                     }
+                  },
+                  {
+                      "id":  "81570c13-7646-4612-b9f7-0e1be7a2bcc7",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       64,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "content":  "This matches meetings titled *Meeting with...* or *Call with...*. Adjust the filter if your meetings use different titles.",
+                                         "height":  275.2500697149263,
+                                         "width":  231.52514020446353
+                                     }
+                  },
+                  {
+                      "id":  "acf6cc2a-9fa9-4446-8d6a-e58b001022f3",
+                      "name":  "No meetings today",
+                      "type":  "n8n-nodes-base.noOp",
+                      "typeVersion":  1,
+                      "position":  [
+                                       944,
+                                       208
+                                   ],
+                      "parameters":  {
+
+                                     }
+                  },
+                  {
+                      "id":  "7ea3d455-f2d0-4851-8fe6-9680ac710956",
+                      "name":  "Get meetings for today",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -96,
+                                       192
+                                   ],
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "user@example.com",
+                                                          "cachedResultName":  "user@example.com"
+                                                      },
+                                         "options":  {
+                                                         "timeMin":  "={{ $today }}",
+                                                         "timeMax":  "={{ $today.plus({ days: 1 }) }}",
+                                                         "singleEvents":  true
+                                                     }
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "Setup":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Get meetings for today",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Filter meetings":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Extract company name",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ],
+                                                             [
+                                                                 {
+                                                                     "node":  "No meetings today",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Get latest news":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Format for email",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Format for email":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Send news",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Every morning @ 7":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Setup",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Extract company name":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Get latest news",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Get meetings for today":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Filter meetings",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "hH8DJLGmoEccFhk4",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:57:26.303Z",
+                       "updatedAt":  "2026-12-26T19:57:26.303Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
