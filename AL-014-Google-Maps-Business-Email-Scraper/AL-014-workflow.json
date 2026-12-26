@@ -1,0 +1,612 @@
+{
+    "id":  "YJHtJPUKfKZovWlT",
+    "name":  "Google Maps Business Email Scraper for Lead Lists",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:55:00.997Z",
+    "updatedAt":  "2026-12-26T20:08:38.575Z",
+    "isArchived":  false,
+    "versionId":  "6f945382-4730-45d3-ae4b-38d42e818033",
+    "versionCounter":  2,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "62a6f757-920b-4337-890d-5271870cdf1e",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -560,
+                                       -112
+                                   ],
+                      "parameters":  {
+                                         "content":  "## 🗺️ STEP 1: Google Maps Data Extraction\n\nThis workflow starts by scraping Google Maps for business listings:\n\n**Process:** Uses HTTP requests to search Google Maps with queries like \"Calgary dentists\"\n**Output:** Raw HTML containing business listings and website URLs\n**Key:** No APIs required - direct HTML scraping\n\n**Note:** Replace search URL with your target location and business type",
+                                         "width":  350,
+                                         "height":  180
+                                     }
+                  },
+                  {
+                      "id":  "4fc1bca6-25cb-46ee-84ef-5e59d4e3bd15",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -368,
+                                       -160
+                                   ],
+                      "parameters":  {
+                                         "content":  "## 🔗 STEP 2: Website URL Processing\n\nExtracts and cleans business website URLs:\n\n1. **Extract URLs:** JavaScript regex finds all website URLs in Google Maps data\n2. **Filter Google URLs:** Removes irrelevant domains (google.com, gstatic, etc.)\n3. **Remove Duplicates:** Eliminates duplicate websites\n4. **Limit:** Controls batch size for testing (adjust for production)\n\n**Result:** Clean list of actual business websites ready for email extraction",
+                                         "width":  380,
+                                         "height":  200
+                                     }
+                  },
+                  {
+                      "id":  "d440f96f-0822-4f11-ab97-6e987f370c26",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       32,
+                                       -160
+                                   ],
+                      "parameters":  {
+                                         "content":  "## 🔄 STEP 3: Smart Website Scraping\n\nProcesses each website individually to prevent IP blocking:\n\n**Loop Over Items:** Processes websites one by one with built-in delays\n**Scrape Site:** Downloads HTML content from each business website\n**Wait Nodes:** Prevent rate limiting and IP blocking\n**Error Handling:** Continues processing even if some sites fail\n\n**Critical:** The batching and delays are essential for reliable operation at scale",
+                                         "width":  380,
+                                         "height":  200
+                                     }
+                  },
+                  {
+                      "id":  "0e3516ef-5072-4e78-8759-066235fbcabf",
+                      "name":  "Sticky Note3",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       432,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "## 📧 STEP 4: Email Extraction \u0026 Export\n\nFinal processing pipeline:\n\n1. **Extract Emails:** JavaScript regex finds all email addresses in website HTML\n2. **Filter Out Empties:** Removes websites with no emails found\n3. **Split Out:** Converts email arrays into individual items\n4. **Remove Duplicates:** Final deduplication across all sources\n5. **Add to Sheet:** Exports clean email list to Google Sheets\n\n**Result:** Organized database of business emails ready for outreach",
+                                         "width":  400,
+                                         "height":  220
+                                     }
+                  },
+                  {
+                      "id":  "bc0ad9c3-db42-4e2b-abfa-a44005616f7e",
+                      "name":  "When clicking ‘Test workflow’",
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -528,
+                                       160
+                                   ],
+                      "parameters":  {
+
+                                     }
+                  },
+                  {
+                      "id":  "2d510d68-0552-4507-9350-17ebe7a81d35",
+                      "name":  "Scrape Google Maps",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       -320,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "url":  "https://www.google.com/maps/search/calgary+dentists",
+                                         "options":  {
+                                                         "allowUnauthorizedCerts":  true,
+                                                         "response":  {
+                                                                          "response":  {
+                                                                                           "fullResponse":  true
+                                                                                       }
+                                                                      }
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "a53549c6-a575-4eae-904b-fe5b93c2dda0",
+                      "name":  "Extract URLs",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -128,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const input = $input.first().json.data\nconst regex = /https?:\\/\\/[^\\/\\s\"\u0027\u003e]+/g\nconst websites = input.match(regex)\nreturn websites.map(website =\u003e ({json:{website}}))"
+                                     }
+                  },
+                  {
+                      "id":  "8185673a-0bde-4b43-8bc3-74883b305ba8",
+                      "name":  "Filter Google URLs",
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       80,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "bf0a5053-9660-457c-9581-964793bb6d7d",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notContains"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.website }}",
+                                                                                   "rightValue":  "schema"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "9110b9e0-12aa-45cc-bde0-9eda8c10970e",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notContains"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.website }}",
+                                                                                   "rightValue":  "google"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "fb9b6ed6-96a5-4560-ab10-b8a4b9a61a2b",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notContains"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.website }}",
+                                                                                   "rightValue":  "gg"
+                                                                               },
+                                                                               {
+                                                                                   "id":  "10500c0b-cdbd-4816-aba3-df60d69845dc",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notContains"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.website }}",
+                                                                                   "rightValue":  "gstatic"
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "dc127a31-9c5e-445c-8e5d-e31cf0e43aa4",
+                      "name":  "Remove Duplicates",
+                      "type":  "n8n-nodes-base.removeDuplicates",
+                      "typeVersion":  2,
+                      "position":  [
+                                       272,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "0db6f69c-2818-4731-a212-5bd8a596ab9c",
+                      "name":  "Limit",
+                      "type":  "n8n-nodes-base.limit",
+                      "typeVersion":  1,
+                      "position":  [
+                                       464,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "maxItems":  10
+                                     }
+                  },
+                  {
+                      "id":  "562590e6-38bb-413b-bc3d-cbc67d08ef9d",
+                      "name":  "Wait1",
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       864,
+                                       112
+                                   ],
+                      "parameters":  {
+
+                                     },
+                      "webhookId":  "7a93b74f-8312-4689-ba8b-82def1c56342"
+                  },
+                  {
+                      "id":  "94b15588-9987-4949-b226-fca3c8c9eec8",
+                      "name":  "Filter Out Empties",
+                      "type":  "n8n-nodes-base.filter",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       1040,
+                                       112
+                                   ],
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "a6786c58-424a-409a-b87f-8a7592cb7944",
+                                                                                   "operator":  {
+                                                                                                    "type":  "array",
+                                                                                                    "operation":  "exists",
+                                                                                                    "singleValue":  true
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.emails }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "f31b7695-89be-49cd-b7ff-822e0d440136",
+                      "name":  "Split Out",
+                      "type":  "n8n-nodes-base.splitOut",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1216,
+                                       112
+                                   ],
+                      "parameters":  {
+                                         "fieldToSplitOut":  "emails",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "67c8be64-41f9-4df7-affc-b442040b22b1",
+                      "name":  "Remove Duplicates (2)",
+                      "type":  "n8n-nodes-base.removeDuplicates",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1424,
+                                       112
+                                   ],
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "9a039d9e-8fc3-44e9-8c25-0073416cdda4",
+                      "name":  "Add to Google Sheet",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.5,
+                      "position":  [
+                                       1616,
+                                       112
+                                   ],
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  "YOUR-SHEET-DOC-ID",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-DOC-ID/edit?usp=drivesdk",
+                                                            "cachedResultName":  "Scrape WITHOUT Paying for APIs"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "gid=0",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-DOC-ID/edit#gid=0",
+                                                           "cachedResultName":  "emails"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "emails":  "={{ $json.emails }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "emails",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "emails",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+                                                                                 "emails"
+                                                                             ]
+                                                     },
+                                         "options":  {
+                                                         "useAppend":  true
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "c45de7da-3e0b-4a7c-8333-3fafc4addf2e",
+                      "name":  "Scrape Site",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.2,
+                      "position":  [
+                                       864,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "url":  "={{ $json.website }}",
+                                         "options":  {
+                                                         "redirect":  {
+                                                                          "redirect":  {
+                                                                                           "followRedirects":  false
+                                                                                       }
+                                                                      }
+                                                     }
+                                     },
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "id":  "70963b0d-1d97-4ddf-9da3-e1e423c4cbae",
+                      "name":  "Wait",
+                      "type":  "n8n-nodes-base.wait",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       1040,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "amount":  1
+                                     },
+                      "webhookId":  "020108ea-6e3d-4766-b590-5cfbabe56daf"
+                  },
+                  {
+                      "id":  "b74eabac-4243-4d21-b050-a6afba90158b",
+                      "name":  "Extract Emails",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1216,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const input = $input.first().json.data\nconst regex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?!jpeg|jpg|png|gif|webp|svg)[a-zA-Z]{2,}/g\nconst emails = input.match(regex)\nreturn {json: {emails:emails}}"
+                                     },
+                      "alwaysOutputData":  true,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "id":  "5c1abad6-c61c-4b39-ab6e-4eecc79f1e84",
+                      "name":  "Loop Over Items",
+                      "type":  "n8n-nodes-base.splitInBatches",
+                      "typeVersion":  3,
+                      "position":  [
+                                       672,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "When clicking ‘Test workflow’":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Scrape Google Maps",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "Scrape Google Maps":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Extract URLs",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Extract URLs":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Filter Google URLs",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Filter Google URLs":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Remove Duplicates",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Remove Duplicates":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Limit",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Limit":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Loop Over Items",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Wait1":  {
+                                      "main":  [
+                                                   [
+                                                       {
+                                                           "node":  "Filter Out Empties",
+                                                           "type":  "main",
+                                                           "index":  0
+                                                       }
+                                                   ]
+                                               ]
+                                  },
+                        "Filter Out Empties":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Split Out",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Split Out":  {
+                                          "main":  [
+                                                       [
+                                                           {
+                                                               "node":  "Remove Duplicates (2)",
+                                                               "type":  "main",
+                                                               "index":  0
+                                                           }
+                                                       ]
+                                                   ]
+                                      },
+                        "Remove Duplicates (2)":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Add to Google Sheet",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Scrape Site":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Wait",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Wait":  {
+                                     "main":  [
+                                                  [
+                                                      {
+                                                          "node":  "Extract Emails",
+                                                          "type":  "main",
+                                                          "index":  0
+                                                      }
+                                                  ]
+                                              ]
+                                 },
+                        "Extract Emails":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Loop Over Items",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Loop Over Items":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Wait1",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ],
+                                                             [
+                                                                 {
+                                                                     "node":  "Scrape Site",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "YJHtJPUKfKZovWlT",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:55:00.999Z",
+                       "updatedAt":  "2026-12-26T19:55:00.999Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
