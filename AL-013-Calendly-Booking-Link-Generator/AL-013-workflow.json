@@ -1,0 +1,642 @@
+{
+    "id":  "ThLCq8uHjh0NBmyA",
+    "name":  "Calendly Booking Link Generator",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:56:33.456Z",
+    "updatedAt":  "2026-12-26T19:56:41.372Z",
+    "isArchived":  false,
+    "versionId":  "2fd8f03b-9351-4541-b688-5dc9aed0c107",
+    "versionCounter":  1,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "content":  "## 🔗 Calendly Booking Link Generator\n\n**What this workflow does:**\n1. 🔐 Authenticates with Calendly API\n2. 📋 Gets your event types\n3. 🔗 Creates single-use booking links\n4. ✉️ Personalizes links with recipient info\n5. 📊 Logs generated links to Google Sheets\n6. 💬 Notifies via Slack (optional)\n\n**Why Single-Use Links?**\nCalendly API does NOT allow direct booking.\nInstead, generate personalized links that:\n- Expire after one booking\n- Pre-fill invitee name/email\n- Can be tracked\n- Work seamlessly\n\n**Use Cases:**\n- CRM automation\n- Sales outreach\n- Customer support\n- Automated follow-ups",
+                                         "height":  620,
+                                         "width":  820,
+                                         "color":  5
+                                     },
+                      "id":  "0563e34d-a69f-421a-ac74-bef4670a79d6",
+                      "name":  "📋 WORKFLOW OVERVIEW",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -128,
+                                       -176
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## ⚙️ Setup Instructions\n\n**Step 1: Calendly OAuth2**\n1. Go to calendly.com/integrations\n2. Click \"API \u0026 Webhooks\"\n3. Set up OAuth2 application\n4. In n8n, add Calendly OAuth2 credential\n\n**Step 2: Google Sheets (Optional)**\n1. Create a spreadsheet for tracking\n2. Headers: Name, Email, Link, Event, Created\n3. Add Google Sheets OAuth2 credential\n4. Update document ID in node\n\n**Step 3: Slack (Optional)**\n1. Create Slack app at api.slack.com\n2. Add bot token scopes\n3. Add Slack credential in n8n\n4. Set channel ID\n\n---\n\n**⚠️ Important Notes:**\n- Single-use links expire after:\n  - 1 booking, OR\n  - 90 days unused\n- Links are unique per generation\n- Cannot be modified after creation",
+                                         "height":  620,
+                                         "width":  860,
+                                         "color":  6
+                                     },
+                      "id":  "0bed4934-3c20-4f10-8ed4-bc628c7a7723",
+                      "name":  "⚙️ SETUP GUIDE",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       720,
+                                       -176
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "generate-calendly-link",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "09be90e6-6616-40fe-8587-799363a6e7b4",
+                      "name":  "Webhook Trigger",
+                      "type":  "n8n-nodes-base.webhook",
+                      "position":  [
+                                       -128,
+                                       496
+                                   ],
+                      "webhookId":  "ba55812a-d716-40a9-8b96-ffe8ab11c74c",
+                      "typeVersion":  2,
+                      "notes":  "POST with recipient details"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## 🎯 Webhook Input\n\n**POST Body:**\n```json\n{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"event_type_uri\": \"optional\"\n}\n```\n\nIf no event_type_uri,\nuses first active type.",
+                                         "height":  240,
+                                         "width":  344,
+                                         "color":  5
+                                     },
+                      "id":  "b3ab8522-2f62-45db-970a-5cb1c82e56cb",
+                      "name":  "🎯 INPUT FORMAT",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -560,
+                                       432
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "cfg1",
+                                                                                     "name":  "recipient_email",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.body?.email || \u0027test@example.com\u0027 }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "cfg2",
+                                                                                     "name":  "recipient_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.body?.name || \u0027Test User\u0027 }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "cfg3",
+                                                                                     "name":  "requested_event_type",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.body?.event_type_uri || \u0027\u0027 }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "cfg4",
+                                                                                     "name":  "utm_source",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.body?.utm_source || \u0027n8n\u0027 }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "7cf1b32a-c3f3-45c2-b3ec-fc335c4a3fb1",
+                      "name":  "Set Configuration",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       96,
+                                       496
+                                   ],
+                      "typeVersion":  3.4,
+                      "notes":  "Extract recipient info from request"
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://api.calendly.com/users/me",
+                                         "authentication":  "predefinedCredentialType",
+                                         "nodeCredentialType":  "calendlyOAuth2Api",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "099a78b4-bfc2-444a-92f5-4094c61a2f22",
+                      "name":  "Get Current User",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "position":  [
+                                       320,
+                                       496
+                                   ],
+                      "typeVersion":  4.3,
+                      "onError":  "continueRegularOutput",
+                      "notes":  "GET /users/me"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "u1",
+                                                                                     "name":  "user_uri",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.resource?.uri }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "u2",
+                                                                                     "name":  "user_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.resource?.name }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "5eb6597c-09cb-4467-8834-4419c0d28184",
+                      "name":  "Extract User",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       544,
+                                       496
+                                   ],
+                      "typeVersion":  3.4
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "https://api.calendly.com/event_types",
+                                         "authentication":  "predefinedCredentialType",
+                                         "nodeCredentialType":  "calendlyOAuth2Api",
+                                         "sendQuery":  true,
+                                         "queryParameters":  {
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "user",
+                                                                                        "value":  "={{ $json.user_uri }}"
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "active",
+                                                                                        "value":  "true"
+                                                                                    }
+                                                                                ]
+                                                             },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "ae82a454-2b1e-4b74-a89d-80df5c080dcf",
+                      "name":  "Get Event Types",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "position":  [
+                                       768,
+                                       496
+                                   ],
+                      "typeVersion":  4.3,
+                      "onError":  "continueRegularOutput",
+                      "notes":  "GET /event_types?user={uri}\u0026active=true"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "et1",
+                                                                                     "name":  "selected_event_type_uri",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $(\u0027Set Configuration\u0027).item.json.requested_event_type || ($json.collection \u0026\u0026 $json.collection.length \u003e 0 ? $json.collection[0].uri : \u0027\u0027) }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "et2",
+                                                                                     "name":  "selected_event_type_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.collection \u0026\u0026 $json.collection.length \u003e 0 ? $json.collection[0].name : \u0027\u0027 }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "et3",
+                                                                                     "name":  "selected_event_duration",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.collection \u0026\u0026 $json.collection.length \u003e 0 ? $json.collection[0].duration : 30 }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "includeOtherFields":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "08086b14-5aeb-4047-8c3c-4eda369ec445",
+                      "name":  "Select Event Type",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       992,
+                                       496
+                                   ],
+                      "typeVersion":  3.4,
+                      "notes":  "Pick requested or first event type"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://api.calendly.com/scheduling_links",
+                                         "authentication":  "predefinedCredentialType",
+                                         "nodeCredentialType":  "calendlyOAuth2Api",
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={\n  \"max_event_count\": 1,\n  \"owner\": \"{{ $json.selected_event_type_uri }}\",\n  \"owner_type\": \"EventType\"\n}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "e2ae2dbe-4b35-4464-8cf5-37eebc375ddf",
+                      "name":  "Create Single-Use Link",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "position":  [
+                                       1216,
+                                       496
+                                   ],
+                      "typeVersion":  4.3,
+                      "onError":  "continueRegularOutput",
+                      "notes":  "POST /scheduling_links"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "pl1",
+                                                                                     "name":  "base_booking_url",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.resource?.booking_url }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "pl2",
+                                                                                     "name":  "personalized_booking_url",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.resource?.booking_url }}?name={{ encodeURIComponent($(\u0027Set Configuration\u0027).item.json.recipient_name) }}\u0026email={{ encodeURIComponent($(\u0027Set Configuration\u0027).item.json.recipient_email) }}\u0026utm_source={{ $(\u0027Set Configuration\u0027).item.json.utm_source }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "pl3",
+                                                                                     "name":  "recipient_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $(\u0027Set Configuration\u0027).item.json.recipient_name }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "pl4",
+                                                                                     "name":  "recipient_email",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $(\u0027Set Configuration\u0027).item.json.recipient_email }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "pl5",
+                                                                                     "name":  "event_type_name",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $(\u0027Select Event Type\u0027).item.json.selected_event_type_name }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "pl6",
+                                                                                     "name":  "event_duration",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $(\u0027Select Event Type\u0027).item.json.selected_event_duration }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "pl7",
+                                                                                     "name":  "link_created_at",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ new Date().toISOString() }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "e50e8f60-1eab-40b8-a78d-159163dec6ae",
+                      "name":  "Build Personalized Link",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       1440,
+                                       496
+                                   ],
+                      "typeVersion":  3.4,
+                      "notes":  "Add prefill params to URL"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  "YOUR-SHEET-DOC-ID",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-DOC-ID/edit?usp=drivesdk",
+                                                            "cachedResultName":  "n8n Template -Calendly Booking"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "gid=0",
+                                                           "cachedResultName":  "Generated Links"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "Status":  "Sent",
+                                                                       "Created At":  "={{ $json.link_created_at }}",
+                                                                       "Event Type":  "={{ $json.event_type_name }}",
+                                                                       "Booking URL":  "={{ $json.personalized_booking_url }}",
+                                                                       "Duration (min)":  "={{ $json.event_duration }}",
+                                                                       "Recipient Name":  "={{ $json.recipient_name }}",
+                                                                       "Recipient Email":  "={{ $json.recipient_email }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Recipient Name",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Recipient Email",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Event Type",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Duration (min)",
+                                                                            "type":  "number",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Booking URL",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Created At",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Status",
+                                                                            "type":  "string",
+                                                                            "display":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "autoMapInputData",
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "e222387e-aaf5-4014-97d1-f8aa5e9938ca",
+                      "name":  "Log to Google Sheets",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "position":  [
+                                       432,
+                                       784
+                                   ],
+                      "typeVersion":  4.7,
+                      "onError":  "continueRegularOutput",
+                      "notes":  "Track generated links"
+                  },
+                  {
+                      "parameters":  {
+                                         "select":  "channel",
+                                         "channelId":  {
+                                                           "__rl":  true,
+                                                           "mode":  "id",
+                                                           "value":  "general"
+                                                       },
+                                         "text":  "=🔗 *New Booking Link Generated*\n\n👤 *For:* {{ $json.recipient_name }}\n📧 *Email:* {{ $json.recipient_email }}\n📅 *Event:* {{ $json.event_type_name }} ({{ $json.event_duration }} min)\n\n🔗 \u003c{{ $json.personalized_booking_url }}|Click to Book\u003e",
+                                         "otherOptions":  {
+                                                              "mrkdwn":  true,
+                                                              "unfurl_links":  false
+                                                          }
+                                     },
+                      "id":  "1b440cb7-7bb9-4ac8-b803-0630d4a4cf20",
+                      "name":  "Notify via Slack",
+                      "type":  "n8n-nodes-base.slack",
+                      "position":  [
+                                       656,
+                                       784
+                                   ],
+                      "webhookId":  "3dbd4c89-2698-404a-a987-20b2ae217c7c",
+                      "typeVersion":  2.3,
+                      "onError":  "continueRegularOutput",
+                      "notes":  "Optional notification"
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={\n  \"success\": true,\n  \"booking_url\": \"{{ $(\u0027Build Personalized Link\u0027).item.json.personalized_booking_url }}\",\n  \"base_url\": \"{{ $(\u0027Build Personalized Link\u0027).item.json.base_booking_url }}\",\n  \"recipient\": {\n    \"name\": \"{{ $(\u0027Build Personalized Link\u0027).item.json.recipient_name }}\",\n    \"email\": \"{{ $(\u0027Build Personalized Link\u0027).item.json.recipient_email }}\"\n  },\n  \"event\": {\n    \"name\": \"{{ $(\u0027Build Personalized Link\u0027).item.json.event_type_name }}\",\n    \"duration_minutes\": {{ $(\u0027Build Personalized Link\u0027).item.json.event_duration }}\n  },\n  \"created_at\": \"{{ $(\u0027Build Personalized Link\u0027).item.json.link_created_at }}\",\n  \"expires\": \"Single-use or 90 days\"\n}",
+                                         "options":  {
+                                                         "responseCode":  200,
+                                                         "responseHeaders":  {
+                                                                                 "entries":  [
+                                                                                                 {
+                                                                                                     "name":  "Content-Type",
+                                                                                                     "value":  "application/json"
+                                                                                                 }
+                                                                                             ]
+                                                                             }
+                                                     }
+                                     },
+                      "id":  "ddcc8aa1-433d-46c1-86a1-bd5496303bed",
+                      "name":  "Respond to Webhook",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "position":  [
+                                       880,
+                                       784
+                                   ],
+                      "typeVersion":  1.1,
+                      "notes":  "Return the generated link"
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## 📤 Response\n\n```json\n{\n  \"success\": true,\n  \"booking_url\": \"https://...\",\n  \"recipient\": {...},\n  \"event\": {...},\n  \"created_at\": \"...\",\n  \"expires\": \"Single-use or 90 days\"\n}\n```",
+                                         "height":  268,
+                                         "width":  396,
+                                         "color":  5
+                                     },
+                      "id":  "e845b65a-3a3c-4b90-be13-562e46a13650",
+                      "name":  "📤 RESPONSE",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1648,
+                                       448
+                                   ],
+                      "typeVersion":  1
+                  }
+              ],
+    "connections":  {
+                        "Extract User":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Get Event Types",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Get Event Types":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Select Event Type",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Webhook Trigger":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Set Configuration",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Get Current User":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Extract User",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Notify via Slack":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Respond to Webhook",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Select Event Type":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Create Single-Use Link",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Set Configuration":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Get Current User",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Log to Google Sheets":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Notify via Slack",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Create Single-Use Link":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Build Personalized Link",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Build Personalized Link":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Log to Google Sheets",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "ThLCq8uHjh0NBmyA",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:56:33.458Z",
+                       "updatedAt":  "2026-12-26T19:56:33.458Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
