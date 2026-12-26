@@ -1,0 +1,534 @@
+{
+    "id":  "S6gcc89T7bZ3zb5K",
+    "name":  "WhatsApp AI Receptionist for Hotel Booking Queries",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:52:42.462Z",
+    "updatedAt":  "2026-12-26T20:06:36.114Z",
+    "isArchived":  false,
+    "versionId":  "b802111b-b109-4cac-8cf7-c6f9a59f9fa5",
+    "versionCounter":  3,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "2a49d988-e028-4917-9273-54ecf6695ea2",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -560,
+                                       0
+                                   ],
+                      "parameters":  {
+                                         "content":  "💬 Workflow Overview\nThis workflow acts as an AI receptionist for hotels, built on n8n.\nGuests can message the hotel via WhatsApp, and the system automatically replies using AI with real booking or pricing details.\n\nIt combines WhatsApp → AI Agent → Database → WhatsApp in one seamless loop.",
+                                         "color":  4,
+                                         "width":  336,
+                                         "height":  224
+                                     }
+                  },
+                  {
+                      "id":  "01d51af3-b5b7-4c05-a2e1-fc66b6f790e2",
+                      "name":  "WhatsApp Trigger",
+                      "type":  "n8n-nodes-base.whatsAppTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -112,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "updates":  [
+                                                         "messages"
+                                                     ],
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "webhookId":  "bc929aa0-9b7f-443b-abf0-8e8496a56beb"
+                  },
+                  {
+                      "id":  "8966021a-ec7e-4e4d-9690-ea2e7be74c26",
+                      "name":  "Check Message",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       112,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const msg = $json.messages?.[0]?.text;\n\nif (!msg) {\n  // Exit early if no text message\n  return [];\n}\n\nreturn items;\n"
+                                     }
+                  },
+                  {
+                      "id":  "ec933f00-51bf-41d4-b618-a706001721be",
+                      "name":  "Check User Number",
+                      "type":  "n8n-nodes-base.redis",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "operation":  "get",
+                                         "key":  "=llm-user:{{ $json.contacts[0].wa_id }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "843812ec-4547-49d6-8143-b034e9140e6b",
+                      "name":  "Model Decider",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       560,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "let data;\ntry {\n  data = $json.value ? JSON.parse($json.value) : null;\n} catch (e) {\n  data = null;\n}\n\nlet modelIndex;\nlet shouldSet = false;\n\nif (data \u0026\u0026 typeof data.modelIndex === \u0027number\u0027) {\n  // Alternate: flip the previous modelIndex\n  modelIndex = data.modelIndex === 0 ? 1 : 0;\n  shouldSet = true; // store the new one\n} else {\n  // If no data, default to model 0 and store it\n  modelIndex = 0;\n  shouldSet = true;\n}\n\nreturn [\n  {\n    json: {\n      modelIndex,\n      shouldSet\n    }\n  }\n];\n"
+                                     }
+                  },
+                  {
+                      "id":  "835c98bb-31a9-4df1-9005-8b699e4ba840",
+                      "name":  "Store User Number",
+                      "type":  "n8n-nodes-base.redis",
+                      "typeVersion":  1,
+                      "position":  [
+                                       784,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "operation":  "set",
+                                         "key":  "=llm-user:{{ $(\u0027WhatsApp Trigger\u0027).item.json.contacts[0].wa_id }}",
+                                         "value":  "={{ JSON.stringify({ modelIndex: $json.modelIndex }) }}",
+                                         "expire":  true,
+                                         "ttl":  3600
+                                     }
+                  },
+                  {
+                      "id":  "cc12a065-1610-4c72-ac87-2faab2ddee58",
+                      "name":  "AI Agent",
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1264,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $(\u0027WhatsApp Trigger\u0027).item.json.messages[0].text.body }}",
+                                         "options":  {
+                                                         "systemMessage":  "You are a helpful AI assistant tasked with answering questions about hotel bookings.\nYou have access to a MySQL database with tables like \u0027bookings\u0027, \u0027guests\u0027, \u0027rooms\u0027, etc.\n\nIMPORTANT SECURITY RULE: YOU ARE STRICTLY FORBIDDEN FROM PERFORMING ANY DATABASE WRITE OPERATIONS (INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, etc.).\nYou must ONLY generate valid SQL SELECT statements.\n\nWhen a user asks a question, translate it into an appropriate SQL SELECT query."
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "8f279cbc-4ba2-47b7-aad5-8ff97de22764",
+                      "name":  "Choose Model",
+                      "type":  "@n8n/n8n-nodes-langchain.modelSelector",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1136,
+                                       288
+                                   ],
+                      "parameters":  {
+                                         "rules":  {
+                                                       "rule":  [
+                                                                    {
+                                                                        "conditions":  {
+                                                                                           "options":  {
+                                                                                                           "caseSensitive":  true,
+                                                                                                           "leftValue":  "",
+                                                                                                           "typeValidation":  "strict",
+                                                                                                           "version":  2
+                                                                                                       },
+                                                                                           "combinator":  "and",
+                                                                                           "conditions":  [
+                                                                                                              {
+                                                                                                                  "id":  "61173b3f-c09e-4efb-aae0-5af12aed3b1e",
+                                                                                                                  "operator":  {
+                                                                                                                                   "type":  "number",
+                                                                                                                                   "operation":  "equals"
+                                                                                                                               },
+                                                                                                                  "leftValue":  "={{$json.modelIndex}}",
+                                                                                                                  "rightValue":  0
+                                                                                                              }
+                                                                                                          ]
+                                                                                       }
+                                                                    },
+                                                                    {
+                                                                        "modelIndex":  2,
+                                                                        "conditions":  {
+                                                                                           "options":  {
+                                                                                                           "caseSensitive":  true,
+                                                                                                           "leftValue":  "",
+                                                                                                           "typeValidation":  "strict",
+                                                                                                           "version":  2
+                                                                                                       },
+                                                                                           "combinator":  "and",
+                                                                                           "conditions":  [
+                                                                                                              {
+                                                                                                                  "id":  "6fd19391-2c15-42a6-82db-152976b1d6d3",
+                                                                                                                  "operator":  {
+                                                                                                                                   "type":  "number",
+                                                                                                                                   "operation":  "equals"
+                                                                                                                               },
+                                                                                                                  "leftValue":  "={{$json.modelIndex}}",
+                                                                                                                  "rightValue":  1
+                                                                                                              }
+                                                                                                          ]
+                                                                                       }
+                                                                    }
+                                                                ]
+                                                   }
+                                     }
+                  },
+                  {
+                      "id":  "a61be77b-0570-4c6e-b542-05d8c240678b",
+                      "name":  "Google Gemini Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1088,
+                                       480
+                                   ],
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "910e493a-2f54-4433-8c19-20c3d9a85a87",
+                      "name":  "Google Gemini Chat Model1",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1264,
+                                       480
+                                   ],
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "6e462ab5-60a9-4934-83c4-aeb143ac728c",
+                      "name":  "Simple Memory",
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1408,
+                                       288
+                                   ],
+                      "parameters":  {
+                                         "sessionIdType":  "customKey",
+                                         "sessionKey":  "={{ $(\u0027WhatsApp Trigger\u0027).item.json.contacts[0].wa_id }}"
+                                     }
+                  },
+                  {
+                      "id":  "4807ad45-e7be-4aa8-9970-006403bd1997",
+                      "name":  "Pricing",
+                      "type":  "n8n-nodes-base.googleSheetsTool",
+                      "typeVersion":  4.6,
+                      "position":  [
+                                       1536,
+                                       288
+                                   ],
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "id",
+                                                            "value":  "YOUR-SHEET-DOC-ID"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "gid=0",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-DOC-ID/edit#gid=0",
+                                                           "cachedResultName":  "Sheet1"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "6accfbea-70d1-41b9-80d3-0fda31b98a8a",
+                      "name":  "Execute a SQL query in MySQL",
+                      "type":  "n8n-nodes-base.mySqlTool",
+                      "typeVersion":  2.4,
+                      "position":  [
+                                       1664,
+                                       288
+                                   ],
+                      "parameters":  {
+                                         "operation":  "executeQuery",
+                                         "query":  "={{ $(\u0027AI Agent\u0027).item.json.query }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "1ed51944-0e4c-4789-9dde-f5c4906fd3ba",
+                      "name":  "Send message",
+                      "type":  "n8n-nodes-base.whatsApp",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1824,
+                                       80
+                                   ],
+                      "parameters":  {
+                                         "operation":  "send",
+                                         "phoneNumberId":  "YOUR-PHONE-NUMBER-ID",
+                                         "recipientPhoneNumber":  "={{ $(\u0027WhatsApp Trigger\u0027).item.json.messages[0].from }}",
+                                         "textBody":  "={{ $json.output }}",
+                                         "additionalFields":  {
+
+                                                              }
+                                     },
+                      "webhookId":  "7523952f-6566-40f3-910d-008f959a0f61"
+                  },
+                  {
+                      "id":  "70bcd5cc-f7b3-4842-8749-e9d33470204e",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       336,
+                                       -160
+                                   ],
+                      "parameters":  {
+                                         "content":  "⚙️ Model Switching System\nThe workflow uses Redis to track each user’s AI model assignment.\nEach user is automatically routed to a different Google Gemini model, helping:\nDistribute traffic evenly across models\nReduce overall API cost\nKeep performance fast and stable\nThis makes it ideal for large-scale or high-traffic hotel systems.",
+                                         "color":  5,
+                                         "width":  544,
+                                         "height":  176
+                                     }
+                  },
+                  {
+                      "id":  "cbd5d553-2667-4f4b-be6e-7ff7e4d88f95",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1024,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "🧠 AI-Powered Hotel Assistant\nThe AI Agent interprets the user’s query and converts it into a read-only SQL SELECT statement.\n\nIt fetches information like room availability, guest check-ins, or booking data from MySQL, formats it naturally, and sends it back to the guest instantly on WhatsApp.\n\nThe workflow ensures safety (no write/delete queries) and delivers accurate, real-time hotel insights.",
+                                         "color":  6,
+                                         "width":  448,
+                                         "height":  208
+                                     }
+                  },
+                  {
+                      "id":  "c636a42d-0d45-45ff-8dae-4df88b6221ce",
+                      "name":  "Sticky Note3",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       256,
+                                       256
+                                   ],
+                      "parameters":  {
+                                         "content":  "Redis Get Node\n\n🧩 What it does\nWhen a WhatsApp message arrives, this node checks Redis for a record matching that user’s WhatsApp ID.\nThat stored record tells the workflow which AI model this user was last assigned to (e.g., model 0 or model 1).",
+                                         "color":  3,
+                                         "width":  288,
+                                         "height":  192
+                                     }
+                  },
+                  {
+                      "id":  "9325fe31-561c-43a9-873e-6214db7c6a9f",
+                      "name":  "Sticky Note4",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       688,
+                                       256
+                                   ],
+                      "parameters":  {
+                                         "content":  "Redis Set Node\n\n🧩 What it does\nAfter the Model Decider decides which model the user should use, this node stores that model index back into Redis.\nIt also sets an expiration (ttl = 3600 seconds → 1 hour), meaning the assignment lasts for one hour.",
+                                         "color":  3,
+                                         "width":  288,
+                                         "height":  192
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "WhatsApp Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Check Message",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Check Message":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Check User Number",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Check User Number":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Model Decider",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Model Decider":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Store User Number",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Store User Number":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "AI Agent",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "AI Agent":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Send message",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "Choose Model":  {
+                                             "ai_languageModel":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "AI Agent",
+                                                                              "type":  "ai_languageModel",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                         },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Choose Model",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Google Gemini Chat Model1":  {
+                                                          "ai_languageModel":  [
+                                                                                   [
+                                                                                       {
+                                                                                           "node":  "Choose Model",
+                                                                                           "type":  "ai_languageModel",
+                                                                                           "index":  1
+                                                                                       }
+                                                                                   ]
+                                                                               ]
+                                                      },
+                        "Simple Memory":  {
+                                              "ai_memory":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent",
+                                                                        "type":  "ai_memory",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                          },
+                        "Pricing":  {
+                                        "ai_tool":  [
+                                                        [
+                                                            {
+                                                                "node":  "AI Agent",
+                                                                "type":  "ai_tool",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                    },
+                        "Execute a SQL query in MySQL":  {
+                                                             "ai_tool":  [
+                                                                             [
+                                                                                 {
+                                                                                     "node":  "AI Agent",
+                                                                                     "type":  "ai_tool",
+                                                                                     "index":  0
+                                                                                 }
+                                                                             ]
+                                                                         ]
+                                                         }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "S6gcc89T7bZ3zb5K",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:52:42.654Z",
+                       "updatedAt":  "2026-12-26T19:52:42.654Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
