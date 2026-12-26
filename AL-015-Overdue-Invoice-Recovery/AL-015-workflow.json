@@ -1,0 +1,849 @@
+{
+    "id":  "29ViIFl3cRVbbxk6",
+    "name":  "Automated Overdue Invoice Recovery \u0026 Escalation Workflow",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:58:04.433Z",
+    "updatedAt":  "2026-12-26T19:58:05.124Z",
+    "isArchived":  false,
+    "versionId":  "ee164a2d-4ca2-4968-bbfc-7b79bcfac578",
+    "versionCounter":  1,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "content":  "## 💸 Accounts Receivable Recovery Agent\n\n### How it works\nThis workflow runs daily and automatically handles overdue invoice follow-ups — from sending personalized reminder emails to escalating high-risk accounts. An AI agent reads each unpaid invoice, determines the urgency level (1–4), drafts a context-aware email, and decides whether to loop in your legal or collections team.\n\nOnce the email is sent, it updates the invoice record and appends a full log row to a recovery sheet — so your team always knows what was sent, when, and why.\n\n### Setup steps\n1. Connect your **Google Sheets OAuth2** credential and point both sheet nodes to your spreadsheet (Invoices tab + Recovery Sheet tab)\n2. Connect your **Gmail OAuth2** credential for both outbound email nodes\n3. Connect your **OpenAI API** credential to the GPT-4o-mini model node\n4. Connect your **Slack OAuth2** credential for error and no-invoice alerts\n5. Update `legal@yourcompany.com` in the escalation email node to your real address\n6. Run once manually to verify the sheet columns match: Invoice, Client, Email, Amount, Days Overdue, Level, Reminders Sent",
+                                         "height":  476,
+                                         "width":  600
+                                     },
+                      "id":  "b2cf9851-6f62-472b-8be8-cc9509a6326b",
+                      "name":  "Overview",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -560,
+                                       -176
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## ⏱️ Trigger \u0026 Invoice Fetch\n\nFires every 24 hours, reads all rows from the Invoices sheet, and checks whether any valid invoice entries exist. If nothing is found, a Slack alert notifies the team immediately so no silent failures go unnoticed.",
+                                         "height":  732,
+                                         "width":  900,
+                                         "color":  7
+                                     },
+                      "id":  "bfac8469-f81d-4ab7-900c-2a5883c4ee2c",
+                      "name":  "Section: Trigger",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       144,
+                                       384
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## 🤖 AI Recovery Agent\n\nThe AI reads each invoice row and determines the right escalation level based on days overdue and prior reminders. It returns a structured JSON with a personalized subject, HTML email body, optional payment plans, and a recommended next action (none / legal / collections).",
+                                         "height":  876,
+                                         "width":  628,
+                                         "color":  7
+                                     },
+                      "id":  "b1884cfd-9ea8-47de-9942-00b1248ad1a1",
+                      "name":  "Section: AI Agent",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1104,
+                                       304
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## 📧 Email Delivery\n\nTwo Gmail nodes handle outbound mail: one sends the personalized recovery email directly to the client, the other fires an internal escalation alert to your legal or AR team when the AI flags the account as high-risk.",
+                                         "height":  876,
+                                         "width":  548,
+                                         "color":  7
+                                     },
+                      "id":  "ec750a1f-b276-42ec-aa41-3506cc7f57ae",
+                      "name":  "Section: Email",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1760,
+                                       224
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## 📊 Sheet Updates \u0026 Recovery Log\n\nAfter each run, the Invoices sheet is updated with the new escalation level and AI summary. A separate Recovery Sheet gets a new log row per invoice processed — giving you a full audit trail of every action taken.",
+                                         "height":  956,
+                                         "width":  532,
+                                         "color":  7
+                                     },
+                      "id":  "aa540063-d958-4acc-9690-7e11a1bd6744",
+                      "name":  "Section: Logging",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       2336,
+                                       160
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## 🔐 Credentials \u0026 Security\n\nUse OAuth2 for Gmail and Google Sheets. Use API key for OpenAI and OAuth2 for Slack. Never hardcode tokens or emails. Replace all personal IDs with placeholders before sharing this template.",
+                                         "height":  244,
+                                         "width":  268,
+                                         "color":  3
+                                     },
+                      "id":  "ec7588f5-feed-4990-acf4-54625facc288",
+                      "name":  "Section: Security",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       3088,
+                                       912
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=You are a professional accounts receivable recovery agent. Analyze this overdue invoice and generate a personalized, polite but firm recovery message.\n\nInvoice Details:\n- Invoice Number: {{ $json.Invoice }}\n- Client Name: {{ $json.Client }}\n- Client Email: {{ $json.Email }}\n- Amount Due: {{ $json.Amount }}\n- Due Date: {{ $json[\u0027Due Date\u0027] }}\n- Days Overdue: {{ $json[\u0027Days Overdue\u0027] }}\n- Previous Reminders Sent: {{ $json[\u0027Reminders Sent\u0027] || 0 }}\n\nBased on the days overdue and previous reminders, determine the escalation level:\n- Level 1 (1–7 days, 0 reminders): Gentle friendly reminder\n- Level 2 (8–14 days, 1 reminder): Firm reminder with payment plan offer\n- Level 3 (15–30 days, 2 reminders): Urgent notice with payment plan options\n- Level 4 (30+ days, 3+ reminders): Final notice before collections\n\nGenerate:\n1. A personalized email subject line\n2. A personalized HTML email body (addressed by first name, empathetic but firm)\n3. If Level 2+, include 2–3 payment plan options (e.g. 50% now + 50% in 30 days, or 3 monthly installments)\n4. Escalation recommendation: none / legal / collections\n\nRespond ONLY in this exact JSON format with no markdown or code fences:\n{\n  \"escalation_level\": 1,\n  \"subject\": \"email subject line here\",\n  \"email_body\": \"full HTML email body here\",\n  \"payment_plans\": [\"Plan A: ...\", \"Plan B: ...\"],\n  \"escalation_action\": \"none\",\n  \"summary\": \"brief one-line summary of action taken\"\n}",
+                                         "options":  {
+                                                         "systemMessage":  "You are a professional AR recovery specialist. Always respond with valid JSON only — no markdown, no code fences, no preamble."
+                                                     }
+                                     },
+                      "id":  "30625609-e3b0-4fe3-b238-af12878a82df",
+                      "name":  "AI Recovery Agent",
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "position":  [
+                                       1200,
+                                       544
+                                   ],
+                      "retryOnFail":  false,
+                      "typeVersion":  3,
+                      "onError":  "continueErrorOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.Email }}",
+                                         "subject":  "={{ $json.subject }}",
+                                         "message":  "={{ $json.email_body }}",
+                                         "options":  {
+                                                         "appendAttribution":  false,
+                                                         "replyTo":  "user@example.com"
+                                                     }
+                                     },
+                      "id":  "a954b516-1193-43ff-aa99-85ca936b3ed8",
+                      "name":  "Send Recovery Email to Client",
+                      "type":  "n8n-nodes-base.gmail",
+                      "position":  [
+                                       1904,
+                                       432
+                                   ],
+                      "webhookId":  "9e82c916-6db1-4163-88e4-76851b7ac46b",
+                      "typeVersion":  2.2
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "user@example.com",
+                                         "subject":  "=🚨 ESCALATION: Invoice {{ $json.invoice_number }} — {{ $json.client_name }} (${{ $json.amount_due }} overdue)",
+                                         "message":  "=\u003ch2 style=\u0027color:#c0392b;\u0027\u003eEscalation Alert — Accounts Receivable\u003c/h2\u003e\u003ctable style=\u0027border-collapse:collapse;font-family:Arial;font-size:14px;\u0027\u003e\u003ctr\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eClient\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;\u0027\u003e{{ $json.client_name }}\u003c/td\u003e\u003c/tr\u003e\u003ctr style=\u0027background:#f9f9f9;\u0027\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eEmail\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;\u0027\u003e{{ $json.client_email }}\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eInvoice #\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;\u0027\u003e{{ $json.invoice_number }}\u003c/td\u003e\u003c/tr\u003e\u003ctr style=\u0027background:#f9f9f9;\u0027\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eAmount Due\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;color:#c0392b;font-weight:bold;\u0027\u003e${{ $json.amount_due }}\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eDays Overdue\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;\u0027\u003e{{ $json.days_overdue }}\u003c/td\u003e\u003c/tr\u003e\u003ctr style=\u0027background:#f9f9f9;\u0027\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eEscalation Level\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;\u0027\u003e{{ $json.escalation_level }}\u003c/td\u003e\u003c/tr\u003e\u003ctr\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eRecommended Action\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;color:#e67e22;font-weight:bold;\u0027\u003e{{ $json.escalation_action }}\u003c/td\u003e\u003c/tr\u003e\u003ctr style=\u0027background:#f9f9f9;\u0027\u003e\u003ctd style=\u0027padding:6px 12px;font-weight:bold;\u0027\u003eAI Summary\u003c/td\u003e\u003ctd style=\u0027padding:6px 12px;\u0027\u003e{{ $json.summary }}\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003cbr/\u003e\u003cp style=\u0027color:#888;font-size:12px;\u0027\u003eThis alert was auto-generated by the AR Recovery Agent.\u003c/p\u003e",
+                                         "options":  {
+                                                         "appendAttribution":  false,
+                                                         "replyTo":  "user@example.com"
+                                                     }
+                                     },
+                      "id":  "2e626efe-80f6-488c-a6de-82bf17ea3e4d",
+                      "name":  "Send Escalation Alert to Legal Team",
+                      "type":  "n8n-nodes-base.gmail",
+                      "position":  [
+                                       2208,
+                                       688
+                                   ],
+                      "webhookId":  "39b2a98b-8701-40f0-9e53-8b3eb6ae7e2c",
+                      "typeVersion":  2.2
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "hours",
+                                                                           "hoursInterval":  24
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "028e8215-9927-4f85-b5bf-b3dcc27cc9bd",
+                      "name":  "Daily Invoice Check",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "position":  [
+                                       272,
+                                       560
+                                   ],
+                      "typeVersion":  1.2
+                  },
+                  {
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "id",
+                                                            "value":  "YOUR_GOOGLE_SHEET_ID"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "name",
+                                                           "value":  "invoices"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "42219a0a-4ab5-4c87-8851-fa70dcca4b5a",
+                      "name":  "Read Overdue Invoices",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "position":  [
+                                       496,
+                                       560
+                                   ],
+                      "typeVersion":  4.5
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "condition-has-invoices",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notEmpty"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.Invoice }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "754b4fef-4d09-4af4-94df-5e6a3f357f62",
+                      "name":  "Any Overdue Invoices?",
+                      "type":  "n8n-nodes-base.if",
+                      "position":  [
+                                       720,
+                                       560
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-4o-mini",
+                                                       "cachedResultName":  "gpt-4o-mini"
+                                                   },
+                                         "builtInTools":  {
+
+                                                          },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "7bbb4631-f8af-4a0b-a3d0-be4f09892dc2",
+                      "name":  "GPT-4o-mini Language Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "position":  [
+                                       1168,
+                                       768
+                                   ],
+                      "typeVersion":  1.3
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const rawOutput = $input.first().json.output || $input.first().json.text || $input.first().json.content || \u0027\u0027;\n\nlet parsed;\ntry {\n  const cleaned = rawOutput\n    .replace(/```json\\n?/g, \u0027\u0027)\n    .replace(/```\\n?/g, \u0027\u0027)\n    .trim();\n  parsed = JSON.parse(cleaned);\n} catch(e) {\n  parsed = {\n    escalation_level: 1,\n    subject: \u0027Invoice Payment Reminder - Action Required\u0027,\n    email_body: rawOutput || \u0027Please review your outstanding invoice.\u0027,\n    payment_plans: [],\n    escalation_action: \u0027none\u0027,\n    summary: \u0027Standard reminder sent (parse fallback)\u0027\n  };\n}\n\nconst sourceItem = $(\u0027Read Overdue Invoices\u0027).item.json;\n\nreturn [{\n  json: {\n    ...parsed,\n    invoice_number: sourceItem[\u0027Invoice\u0027],\n    client_name: sourceItem[\u0027Client\u0027],\n    client_email: sourceItem[\u0027Email\u0027],\n    amount_due: sourceItem[\u0027Amount\u0027],\n    days_overdue: sourceItem[\u0027Days Overdue\u0027],\n    payment_plans_text: Array.isArray(parsed.payment_plans) ? parsed.payment_plans.join(\u0027 | \u0027) : \u0027\u0027\n  }\n}];"
+                                     },
+                      "id":  "427fe300-43a8-4cb6-9f68-e864a82754d6",
+                      "name":  "Parse \u0026 Structure AI Response",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1568,
+                                       640
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  1
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "condition-escalate",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notEquals"
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.escalation_action }}",
+                                                                                   "rightValue":  "none"
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "f056b7d3-01c5-42b9-9825-c165ba1c76ca",
+                      "name":  "Needs Escalation?",
+                      "type":  "n8n-nodes-base.if",
+                      "position":  [
+                                       1872,
+                                       848
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "update",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "id",
+                                                            "value":  "YOUR_GOOGLE_SHEET_ID"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "name",
+                                                           "value":  "invoices"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "summary":  "={{ $(\u0027Parse \u0026 Structure AI Response\u0027).item.json.summary }}",
+                                                                       "labelIds":  "={{ $json.labelIds }}",
+                                                                       "row_number":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.row_number }}",
+                                                                       "escalation_level":  "={{ $(\u0027Parse \u0026 Structure AI Response\u0027).item.json.escalation_level }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Invoice",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Invoice",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Client",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Client",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Amount",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Amount",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Days Overdue",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Days Overdue",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Level",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Level",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Email",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Email",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "escalation_level",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "escalation_level",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "summary",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "summary",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "subject",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "subject",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "labelIds",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "labelIds",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "row_number",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "row_number",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+                                                                                 "row_number"
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "7ac586f5-88c6-4a76-8de1-2df0d203ba07",
+                      "name":  "Update Invoice Status in Sheet",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "position":  [
+                                       2480,
+                                       432
+                                   ],
+                      "typeVersion":  4.5
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "id",
+                                                            "value":  "YOUR_GOOGLE_SHEET_ID"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "name",
+                                                           "value":  "Recovery sheet"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "Email":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.Email }}",
+                                                                       "Level":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.Level }}",
+                                                                       "Amount":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.Amount }}",
+                                                                       "Client":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.Client }}",
+                                                                       "Invoice":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json.Invoice }}",
+                                                                       "subject":  "={{ $(\u0027Parse \u0026 Structure AI Response\u0027).item.json.subject }}",
+                                                                       "summary":  "={{ $(\u0027Parse \u0026 Structure AI Response\u0027).item.json.summary }}",
+                                                                       "labelIds":  "={{ $(\u0027Send Recovery Email to Client\u0027).item.json.labelIds }}",
+                                                                       "Days Overdue":  "={{ $(\u0027Read Overdue Invoices\u0027).item.json[\"Days Overdue\"] }}",
+                                                                       "escalation_level":  "={{ $(\u0027Parse \u0026 Structure AI Response\u0027).item.json.escalation_level }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Invoice",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Invoice",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Client",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Client",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Amount",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Amount",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Days Overdue",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Days Overdue",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Level",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Level",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Email",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Email",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "escalation_level",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "escalation_level",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "summary",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "summary",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "subject",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "subject",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "labelIds",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "labelIds",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "d65ecde7-73a7-4a07-8330-ef987faa76af",
+                      "name":  "Append Row to Recovery Log",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "position":  [
+                                       2688,
+                                       864
+                                   ],
+                      "typeVersion":  4.5
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "oAuth2",
+                                         "select":  "channel",
+                                         "channelId":  {
+                                                           "__rl":  true,
+                                                           "mode":  "id",
+                                                           "value":  "YOUR_SLACK_CHANNEL_ID"
+                                                       },
+                                         "text":  "=⚠️ AR Recovery Agent — AI processing error on invoice: {{ $(\u0027Read Overdue Invoices\u0027).item.json.Invoice }}. Check the execution log for details.",
+                                         "otherOptions":  {
+
+                                                          }
+                                     },
+                      "id":  "10161025-c3da-4013-ba33-0aaf3946f2c0",
+                      "name":  "Slack: AI Error Alert",
+                      "type":  "n8n-nodes-base.slack",
+                      "position":  [
+                                       1536,
+                                       1008
+                                   ],
+                      "webhookId":  "ae63f34a-ab3e-42eb-a048-9b282d6335f5",
+                      "typeVersion":  2.3
+                  },
+                  {
+                      "parameters":  {
+                                         "authentication":  "oAuth2",
+                                         "select":  "channel",
+                                         "channelId":  {
+                                                           "__rl":  true,
+                                                           "mode":  "id",
+                                                           "value":  "YOUR_SLACK_CHANNEL_ID"
+                                                       },
+                                         "text":  "✅ AR Recovery Agent ran successfully — no overdue invoices found today.",
+                                         "otherOptions":  {
+
+                                                          }
+                                     },
+                      "id":  "3d84e814-965d-466f-a40d-46a0dd7fb566",
+                      "name":  "Slack: No Invoices Found Alert",
+                      "type":  "n8n-nodes-base.slack",
+                      "position":  [
+                                       912,
+                                       816
+                                   ],
+                      "webhookId":  "c017f056-3cd6-452b-8e7d-e512b585d123",
+                      "typeVersion":  2.3
+                  }
+              ],
+    "connections":  {
+                        "AI Recovery Agent":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Parse \u0026 Structure AI Response",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ],
+                                                               [
+                                                                   {
+                                                                       "node":  "Slack: AI Error Alert",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Needs Escalation?":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Send Escalation Alert to Legal Team",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ],
+                                                               [
+                                                                   {
+                                                                       "node":  "Append Row to Recovery Log",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Daily Invoice Check":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Read Overdue Invoices",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Any Overdue Invoices?":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "AI Recovery Agent",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ],
+                                                                   [
+                                                                       {
+                                                                           "node":  "Slack: No Invoices Found Alert",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Read Overdue Invoices":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Any Overdue Invoices?",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Slack: AI Error Alert":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Read Overdue Invoices",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "GPT-4o-mini Language Model":  {
+                                                           "ai_languageModel":  [
+                                                                                    [
+                                                                                        {
+                                                                                            "node":  "AI Recovery Agent",
+                                                                                            "type":  "ai_languageModel",
+                                                                                            "index":  0
+                                                                                        }
+                                                                                    ]
+                                                                                ]
+                                                       },
+                        "Parse \u0026 Structure AI Response":  {
+                                                                   "main":  [
+                                                                                [
+                                                                                    {
+                                                                                        "node":  "Send Recovery Email to Client",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "node":  "Needs Escalation?",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    }
+                                                                                ]
+                                                                            ]
+                                                               },
+                        "Send Recovery Email to Client":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Update Invoice Status in Sheet",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "Update Invoice Status in Sheet":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Append Row to Recovery Log",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "Send Escalation Alert to Legal Team":  {
+                                                                    "main":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "Append Row to Recovery Log",
+                                                                                         "type":  "main",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                                }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "29ViIFl3cRVbbxk6",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:58:04.436Z",
+                       "updatedAt":  "2026-12-26T19:58:04.436Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
