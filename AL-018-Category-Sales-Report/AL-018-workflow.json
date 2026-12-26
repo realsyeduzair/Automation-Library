@@ -1,0 +1,761 @@
+{
+    "id":  "sTCncDzPgH2XmULd",
+    "name":  "Automated Category Sales Performance Report",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:55:44.940Z",
+    "updatedAt":  "2026-12-26T19:55:44.940Z",
+    "isArchived":  false,
+    "versionId":  "1c57071b-12a8-4668-b3e0-ffe472268cfb",
+    "versionCounter":  1,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const map = {};\n\nfor (const item of items) {\n  const p = item.json;\n\n  if (!p.id || !p.categories?.length) continue;\n\n  map[p.id] = {\n    category_id: p.categories[0].id,\n    category_name: p.categories[0].name\n  };\n}\n\n// Fees bucket\nmap[\"fee\"] = {\n  category_id: 99,\n  category_name: \"Fees\"\n};\n\nreturn [{ json: map }];\n"
+                                     },
+                      "id":  "099b5470-0d9b-42c2-82cc-c3ab99cd1a05",
+                      "name":  "Category Map",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1184,
+                                       864
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "e2da2b5f-510a-4e65-ac1d-3b5bf4446965",
+                      "name":  "Run On Schedule",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "position":  [
+                                       192,
+                                       672
+                                   ],
+                      "typeVersion":  1.2
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "e83b0e89-3aa5-4e07-82e1-414e4d548dad",
+                                                                                     "name":  "granularity",
+                                                                                     "type":  "string",
+                                                                                     "value":  "days"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "084d2db4-d7f9-469b-8142-10747817b1f0",
+                                                                                     "name":  "top_categories_limit",
+                                                                                     "type":  "number",
+                                                                                     "value":  8
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "4b5de47e-36bb-496b-a821-5fe6abb9dd00",
+                                                                                     "name":  "top_performer_pct",
+                                                                                     "type":  "number",
+                                                                                     "value":  10
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "f61c5995-3ea2-419b-8db6-d28e3f33a8d3",
+                                                                                     "name":  "momentum_pct",
+                                                                                     "type":  "number",
+                                                                                     "value":  30
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "6bc07124-26c7-4b2a-a05b-728fdd139f2c",
+                                                                                     "name":  "steady_band",
+                                                                                     "type":  "number",
+                                                                                     "value":  10
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "81b2486b-abcf-41d8-881d-767d93602bba",
+                                                                                     "name":  "at_risk_growth_pct",
+                                                                                     "type":  "number",
+                                                                                     "value":  -15
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "77ce5d9a-823b-4afa-b5d9-2a86d05d4ed6",
+                                                                                     "name":  "discontinue_growth_pct",
+                                                                                     "type":  "number",
+                                                                                     "value":  -25
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "be55f62d-820a-48b2-858f-95bac83b700f",
+                      "name":  "Report Configuration",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       448,
+                                       672
+                                   ],
+                      "typeVersion":  3.4
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Read inputs\nconst granularity = ($json.granularity || \u0027days\u0027).toLowerCase();\nconst now = new Date();\n\nlet period_start, period_end;\nlet prev_period_start, prev_period_end;\n\n// Helper: start of today (UTC – morning)\nconst startOfTodayUTC = new Date(Date.UTC(\n  now.getUTCFullYear(),\n  now.getUTCMonth(),\n  now.getUTCDate(),\n  0, 0, 0\n));\n\n// DAILY – TEST MODE (UPDATED)\n// DAILY – SAFE TEST MODE (Woo-friendly)\nif (granularity === \u0027days\u0027) {\n\n  // Current Period = Yesterday 00:00 UTC → now\n  period_end = now;\n\n  period_start = new Date(Date.UTC(\n    now.getUTCFullYear(),\n    now.getUTCMonth(),\n    now.getUTCDate() - 1, //  buffer\n    0, 0, 0\n  ));\n\n  // Previous Period = 6 days before current start\n  prev_period_end = new Date(period_start);\n  prev_period_start = new Date(prev_period_end);\n  prev_period_start.setUTCDate(prev_period_start.getUTCDate() - 6);\n}\n\n\n// WEEKLY – calendar weeks\nelse if (granularity === \u0027weekly\u0027) {\n  const day = now.getUTCDay(); // 0 = Sunday\n  const diffToMonday = (day + 6) % 7;\n\n  period_end = new Date(Date.UTC(\n    now.getUTCFullYear(),\n    now.getUTCMonth(),\n    now.getUTCDate() - diffToMonday,\n    0, 0, 0\n  ));\n\n  period_start = new Date(period_end);\n  period_start.setUTCDate(period_start.getUTCDate() - 7);\n\n  prev_period_end = new Date(period_start);\n  prev_period_start = new Date(prev_period_end);\n  prev_period_start.setUTCDate(prev_period_start.getUTCDate() - 7);\n}\n\n//  MONTHLY – calendar months\nelse if (granularity === \u0027monthly\u0027) {\n  period_end = new Date(Date.UTC(\n    now.getUTCFullYear(),\n    now.getUTCMonth(),\n    1,\n    0, 0, 0\n  ));\n\n  period_start = new Date(period_end);\n  period_start.setUTCMonth(period_start.getUTCMonth() - 1);\n\n  prev_period_end = new Date(period_start);\n  prev_period_start = new Date(prev_period_end);\n  prev_period_start.setUTCMonth(prev_period_start.getUTCMonth() - 1);\n}\n\n// Safety\nelse {\n  throw new Error(`Unsupported granularity: ${granularity}`);\n}\n\n//  Output\nreturn [\n  {\n    json: {\n      granularity,\n      period_start: period_start.toISOString(),\n      period_end: period_end.toISOString(),\n      prev_period_start: prev_period_start.toISOString(),\n      prev_period_end: prev_period_end.toISOString(),\n      top_categories_limit: $json.top_categories_limit || 8\n    }\n  }\n];\n"
+                                     },
+                      "id":  "fec80a00-3186-4130-a306-5d49d94c3152",
+                      "name":  "Calculate Reporting Periods",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       624,
+                                       672
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "order",
+                                         "operation":  "getAll",
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "after":  "={{ $json.period_start }}",
+                                                         "status":  "completed"
+                                                     }
+                                     },
+                      "id":  "541561ed-cfc3-44f1-b574-9030cbad37ba",
+                      "name":  "Fetch Orders — Current Period",
+                      "type":  "n8n-nodes-base.wooCommerce",
+                      "position":  [
+                                       960,
+                                       480
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "order",
+                                         "operation":  "getAll",
+                                         "options":  {
+                                                         "after":  "={{ $json.prev_period_start }}",
+                                                         "before":  "={{ $json.prev_period_end }}",
+                                                         "status":  "completed"
+                                                     }
+                                     },
+                      "id":  "04c7b3de-9a78-46fb-9fa0-f264da744708",
+                      "name":  "Fetch Orders — Previous Period",
+                      "type":  "n8n-nodes-base.wooCommerce",
+                      "position":  [
+                                       960,
+                                       672
+                                   ],
+                      "typeVersion":  1,
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "returnAll":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "39488cec-6cbe-4b6e-9af6-b321b729679f",
+                      "name":  "Fetch Products",
+                      "type":  "n8n-nodes-base.wooCommerce",
+                      "position":  [
+                                       960,
+                                       864
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Initialize output array\nconst newItems = [];\n\n// Loop through all items from previous node\nfor (const item of items) {\n    const order = item.json; // actual order object\n\n    const orderInfo = {\n        order_id: order.id,\n        order_number: order.number,\n        order_total: parseFloat(order.total),\n        order_date: order.date_created,\n        currency: order.currency,\n        customer_id: order.customer_id,\n        billing_name: `${order.billing.first_name} ${order.billing.last_name}`,\n        shipping_name: `${order.shipping.first_name} ${order.shipping.last_name}`,\n    };\n\n    // Use line_items if present, else fee_lines\n    const itemsList = (order.line_items \u0026\u0026 order.line_items.length \u003e 0)\n        ? order.line_items\n        : (order.fee_lines \u0026\u0026 order.fee_lines.length \u003e 0 ? order.fee_lines : []);\n\n    if (itemsList.length === 0) continue; // skip empty orders\n\n    for (const itemLine of itemsList) {\n        newItems.push({\n            json: {\n                ...orderInfo,\n                item_id: itemLine.id,\n                item_name: itemLine.name,\n                item_qty: itemLine.quantity || 1,\n                item_total: parseFloat(itemLine.total || itemLine.amount || 0),\n                item_price: parseFloat(itemLine.price || itemLine.amount || 0),\n                item_type: (order.line_items \u0026\u0026 order.line_items.length \u003e 0) ? \u0027product\u0027 : \u0027fee\u0027\n            }\n        });\n    }\n}\n\nreturn newItems;\n"
+                                     },
+                      "id":  "d0a22b49-b674-4105-9338-ac99c878fe74",
+                      "name":  "Normalize Order Items — Current",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1184,
+                                       480
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Initialize output array\nconst newItems = [];\n\n// Loop through all items from previous node\nfor (const item of items) {\n    const order = item.json; // actual order object\n\n    const orderInfo = {\n        order_id: order.id,\n        order_number: order.number,\n        order_total: parseFloat(order.total),\n        order_date: order.date_created,\n        currency: order.currency,\n        customer_id: order.customer_id,\n        billing_name: `${order.billing.first_name} ${order.billing.last_name}`,\n        shipping_name: `${order.shipping.first_name} ${order.shipping.last_name}`,\n    };\n\n    // Use line_items if present, else fee_lines\n    const itemsList = (order.line_items \u0026\u0026 order.line_items.length \u003e 0)\n        ? order.line_items\n        : (order.fee_lines \u0026\u0026 order.fee_lines.length \u003e 0 ? order.fee_lines : []);\n\n    if (itemsList.length === 0) continue; // skip empty orders\n\n    for (const itemLine of itemsList) {\n        newItems.push({\n            json: {\n                ...orderInfo,\n                item_id: itemLine.id,\n                item_name: itemLine.name,\n                item_qty: itemLine.quantity || 1,\n                item_total: parseFloat(itemLine.total || itemLine.amount || 0),\n                item_price: parseFloat(itemLine.price || itemLine.amount || 0),\n                item_type: (order.line_items \u0026\u0026 order.line_items.length \u003e 0) ? \u0027product\u0027 : \u0027fee\u0027\n            }\n        });\n    }\n}\n\nreturn newItems;\n"
+                                     },
+                      "id":  "105ffc67-eca1-4c98-98e8-5b84666064a3",
+                      "name":  "Normalize Order Items — Previous",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1184,
+                                       672
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "numberInputs":  3
+                                     },
+                      "id":  "a09ef711-732f-4067-a69a-0aa4c6aceb64",
+                      "name":  "Combine Orders \u0026 Products",
+                      "type":  "n8n-nodes-base.merge",
+                      "position":  [
+                                       1504,
+                                       656
+                                   ],
+                      "typeVersion":  3.2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "/* ======================================\n   INPUTS\n   ====================================== */\n\n// Get current and previous normalized rows\nconst currentRows = $items(\"Normalize Order Items — Current\").map(i =\u003e i.json);\nconst previousRows = $items(\"Normalize Order Items — Previous\").map(i =\u003e i.json);\n\n// Get Product → Category map if exists (optional)\nconst productCategoryMapInput = $items(\"Category Map\")?.[0]?.json || {};\n\n/* ======================================\n   BUILD DYNAMIC PRODUCT → CATEGORY MAP\n   ====================================== */\n\nconst productCategoryMap = { ...productCategoryMapInput };\n\n// Scan current and previous rows for products and add unmapped ones dynamically\nfor (const row of [...currentRows, ...previousRows]) {\n  if (row.item_type === \"product\" \u0026\u0026 !productCategoryMap[row.item_id]) {\n    // Dynamically create category for unmapped product\n    // Replace this with actual logic to fetch from WooCommerce if needed\n    // For now, we use \"Unmapped\" for any missing product\n    productCategoryMap[row.item_id] = {\n      category_id: row.item_id, // temporary: use product_id as category_id\n      category_name: row.item_name // temporary: use product_name as category_name\n    };\n  }\n}\n\n// Always include fees bucket\nproductCategoryMap[\"fee\"] = { category_id: 99, category_name: \"Fees\" };\n\n/* ======================================\n   HELPER: AGGREGATE ROWS BY CATEGORY\n   ====================================== */\nfunction aggregate(rows) {\n  const agg = {};\n\n  for (const r of rows) {\n    const key = r.item_type === \"fee\" ? \"fee\" : r.item_id;\n    const cat = productCategoryMap[key] || { category_id: \"unmapped\", category_name: \"Unmapped\" };\n    const cid = String(cat.category_id);\n\n    if (!agg[cid]) {\n      agg[cid] = {\n        category_id: cid,\n        category_name: cat.category_name,\n        revenue: 0,\n        units_sold: 0,\n        orders: new Set()\n      };\n    }\n\n    agg[cid].revenue += Number(r.item_total || 0);\n    agg[cid].units_sold += Number(r.item_qty || 0);\n    agg[cid].orders.add(r.order_id);\n  }\n\n  // Convert orders Set → number\n  for (const c of Object.values(agg)) {\n    c.orders = c.orders.size;\n  }\n\n  return agg;\n}\n\n/* ======================================\n   AGGREGATE CURRENT \u0026 PREVIOUS\n   ====================================== */\nconst curAgg = aggregate(currentRows);\nconst prevAgg = aggregate(previousRows);\n\n// Combine all category IDs\nconst allCategoryIds = new Set([...Object.keys(curAgg), ...Object.keys(prevAgg)]);\n\n// Total current revenue for share_of_total\nconst totalCurrentRevenue = Object.values(curAgg).reduce((s, c) =\u003e s + c.revenue, 0);\n\n/* ======================================\n   BUILD FINAL OUTPUT\n   ====================================== */\nconst result = [];\n\nfor (const cid of allCategoryIds) {\n  const cur = curAgg[cid] || { revenue: 0, units_sold: 0, orders: 0, category_name: prevAgg[cid]?.category_name || \"Unmapped\" };\n  const prev = prevAgg[cid] || { revenue: 0, units_sold: 0, orders: 0, category_name: cur.category_name };\n\n  const abs_change = cur.revenue - prev.revenue;\n  const pct_change = prev.revenue === 0 ? \"n/a\" : ((abs_change / prev.revenue) * 100).toFixed(2);\n  const share_of_total = totalCurrentRevenue === 0 ? \"0.00\" : ((cur.revenue / totalCurrentRevenue) * 100).toFixed(2);\n\n  result.push({\n    category_id: cid,\n    category_name: cur.category_name,\n    revenue_current: cur.revenue,\n    revenue_prev: prev.revenue,\n    abs_change,\n    pct_change,\n    units_sold: cur.units_sold,\n    orders_current: cur.orders,\n    share_of_total\n  });\n}\n\n/* ======================================\n   RETURN ITEMS FOR N8N\n   ====================================== */\nreturn result.map(r =\u003e ({ json: r }));\n"
+                                     },
+                      "id":  "750a5cb3-5622-4748-850d-8080485783de",
+                      "name":  "Aggregate Sales by Category",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1760,
+                                       672
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const categories = $items(\"Aggregate Sales by Category\").map(i =\u003e i.json);\n\n// Sort categories by revenue_current descending\ncategories.sort((a, b) =\u003e b.revenue_current - a.revenue_current);\n\n// Only categories with positive current revenue\nconst positiveRevenueCategories = categories.filter(c =\u003e c.revenue_current \u003e 0);\nconst totalPositive = positiveRevenueCategories.length;\n\n// Generate rank map\nconst rankMap = {};\npositiveRevenueCategories.forEach((c, idx) =\u003e {\n    rankMap[c.category_id] = idx;\n});\n\n// Dynamic thresholds\nconst thresholds = {\n    top: 0.2,      // top 20%\n    momentum: 0.5, // top 50%\n    steady: 0.8    // top 80%\n};\n\ncategories.forEach(cat =\u003e {\n    let tag = \"\";\n    let recommended_action = \"\";\n\n    if (cat.revenue_current === 0 \u0026\u0026 cat.revenue_prev \u003e 0) {\n        // Category had revenue before but 0 now\n        tag = \"Consider Discontinue\";\n        recommended_action = \"Investigate returns or delisting\";\n    } else if (cat.revenue_current === 0 \u0026\u0026 cat.revenue_prev === 0) {\n        // Category never sold\n        tag = \"At Risk\";\n        recommended_action = \"Promotions or marketing\";\n    } else {\n        // Category has revenue now (revenue_current \u003e 0)\n        const rank = rankMap[cat.category_id];\n        const rankPercent = totalPositive \u003e 1 ? (rank + 1) / totalPositive : 0;\n\n        if (rankPercent \u003c= thresholds.top) {\n            tag = \"Top Performer\";\n            recommended_action = \"Feature on homepage\";\n        } else if (rankPercent \u003c= thresholds.momentum) {\n            tag = \"Momentum\";\n            recommended_action = \"Investigate increasing stock\";\n        } else if (rankPercent \u003c= thresholds.steady) {\n            tag = \"Steady\";\n            recommended_action = \"Maintain current strategy\";\n        } else {\n            tag = \"At Risk\";\n            recommended_action = \"Promotions or marketing\";\n        }\n    }\n\n    cat.tag = tag;\n    cat.recommended_action = recommended_action;\n});\n\nreturn categories.map(c =\u003e ({ json: c }));\n"
+                                     },
+                      "id":  "a1ae33b8-e63b-4deb-be83-a50c61a58cd6",
+                      "name":  "Classify Category Performance",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1952,
+                                       672
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "72e7696b-0045-4f17-90c3-e41b4e3dd8a2",
+                                                                                     "name":  "category_id",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.category_id }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "83ef1840-c74c-4dd8-9d1f-843696194a1d",
+                                                                                     "name":  "revenue_current",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.revenue_current }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "cdd10e1b-7030-4053-9824-7d9ae1c0d792",
+                                                                                     "name":  "revenue_prev",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.revenue_prev }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "6b10bdd7-7a77-4d6a-8d1e-e098018402b3",
+                                                                                     "name":  "units_sold",
+                                                                                     "type":  "number",
+                                                                                     "value":  "={{ $json.units_sold }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "f0208637-1721-4008-803d-fe7ff7a9a4e9",
+                                                                                     "name":  "share_of_total",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.share_of_total }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "9e65e3dc-0b3e-4243-8382-babc08dbc799",
+                                                                                     "name":  "tag",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.tag }}"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "75acd458-0373-40dc-b99a-7c5761c54901",
+                                                                                     "name":  "recommended_action",
+                                                                                     "type":  "string",
+                                                                                     "value":  "={{ $json.recommended_action }}"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "c47dff7c-3ea6-48e2-9426-3106bf8345ce",
+                      "name":  "Prepare Fields for Reporting",
+                      "type":  "n8n-nodes-base.set",
+                      "position":  [
+                                       2160,
+                                       672
+                                   ],
+                      "typeVersion":  3.4
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "create",
+                                         "base":  {
+                                                      "__rl":  true,
+                                                      "mode":  "list",
+                                                      "value":  "YOUR-AIRTABLE-BASE-ID",
+                                                      "cachedResultUrl":  "https://airtable.com/YOUR-AIRTABLE-BASE-ID",
+                                                      "cachedResultName":  "n8n Demo"
+                                                  },
+                                         "table":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "YOUR-AIRTABLE-TABLE-ID",
+                                                       "cachedResultUrl":  "https://airtable.com/YOUR-AIRTABLE-BASE-ID/YOUR-AIRTABLE-TABLE-ID",
+                                                       "cachedResultName":  "Category Performance"
+                                                   },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "Tag":  "={{ $json.tag }}",
+                                                                       "Share":  "={{ $json.share_of_total }}",
+                                                                       "Units":  "={{ $json.units_sold }}",
+                                                                       "Action ":  "={{ $json.recommended_action }}",
+                                                                       "Category Id":  "={{ $json.category_id }}",
+                                                                       "Current Revenue":  "={{ $json.revenue_current }}",
+                                                                       "Previous Revenue":  "={{ $json.revenue_prev }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Category Id",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Category Id",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Current Revenue",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Current Revenue",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Previous Revenue",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Previous Revenue",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Units",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Units",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Share",
+                                                                            "type":  "number",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Share",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Tag",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Tag",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Action ",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "readOnly":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Action ",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "71a921e0-3c5c-4688-a99a-68f54fe811b2",
+                      "name":  "Save Results to Airtable",
+                      "type":  "n8n-nodes-base.airtable",
+                      "position":  [
+                                       2400,
+                                       672
+                                   ],
+                      "typeVersion":  2.1
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Airtable rows come as: item.fields\nconst rows = items.map(i =\u003e i.json.fields);\n\n// Helpers\nconst formatMoney = (v) =\u003e\n  typeof v === \"number\" ? `₹${v.toLocaleString(\"en-IN\")}` : \"₹0\";\n\n// Split categories\nconst top = rows\n  .filter(r =\u003e r[\"Current Revenue\"] \u003e 0)\n  .sort((a, b) =\u003e b[\"Current Revenue\"] - a[\"Current Revenue\"])\n  .slice(0, 5);\n\nconst risk = rows.filter(r =\u003e\n  [\"At Risk\", \"Consider Discontinue\"].includes(r[\"Tag\"])\n);\n\n// Build text\nlet text = `*Category Performance Summary*\\n\\n`;\n\ntext += `*Top Categories*\\n`;\nif (top.length === 0) {\n  text += `• No sales in current period\\n`;\n} else {\n  for (const r of top) {\n    const prev = r[\"Previous Revenue\"];\n    const curr = r[\"Current Revenue\"];\n\n    const pct =\n      prev \u003e 0\n        ? `${(((curr - prev) / prev) * 100).toFixed(1)}%`\n        : \"n/a\";\n\n    text += `• *Category ${r[\"Category Id\"]}* — ${formatMoney(curr)} (${pct}) | ${r[\"Tag\"]}\\n`;\n  }\n}\n\nif (risk.length) {\n  text += `\\n *Needs Attention*\\n`;\n  for (const r of risk) {\n    text += `• *Category ${r[\"Category Id\"]}* — ${formatMoney(\n      r[\"Current Revenue\"]\n    )} | ${r[\"Action \"]}\\n`;\n  }\n}\n\ntext += `\\n Full report available in Airtable.`;\n\nreturn [{ json: { text } }];\n"
+                                     },
+                      "id":  "9e480e90-a4fb-43e9-8632-494016e30554",
+                      "name":  "Build Slack Summary",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       2640,
+                                       672
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "select":  "channel",
+                                         "channelId":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "YOUR-SLACK-CHANNEL-ID",
+                                                           "cachedResultName":  "n8n"
+                                                       },
+                                         "text":  "={{ $json.text }}",
+                                         "otherOptions":  {
+                                                              "includeLinkToWorkflow":  false
+                                                          }
+                                     },
+                      "id":  "66cb3aa4-ef40-4be4-b670-2380bfde45d8",
+                      "name":  "Send Report to Slack",
+                      "type":  "n8n-nodes-base.slack",
+                      "position":  [
+                                       2880,
+                                       672
+                                   ],
+                      "webhookId":  "ed3b61c0-c657-4b41-b195-e4fe56273ca9",
+                      "typeVersion":  2.3
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "Starts the workflow automatically on a fixed schedule (daily / weekly).",
+                                         "height":  240,
+                                         "color":  7
+                                     },
+                      "id":  "3a1cf3b2-dc53-422a-9a45-b6c155c1d6fa",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       128,
+                                       576
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "Sets the report rules and automatically calculates current and previous date ranges for sales comparison.",
+                                         "height":  272,
+                                         "width":  368,
+                                         "color":  7
+                                     },
+                      "id":  "3ca4d216-aea7-44c1-84d4-3dcfed70146f",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       400,
+                                       560
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Fetch \u0026 Normalize \n\n**Fetch Orders — Current Period:** Fetches completed WooCommerce orders from the current time period.\n**Fetch Orders — Previous Period:** Fetches completed WooCommerce orders from the previous comparison period.\n**Fetch Products:** Loads product and category details from WooCommerce.\n**Normalize Order Items — Current:** Breaks current orders into individual product-level sales rows.\n**Normalize Order Items — Previous:** Breaks previous orders into individual product-level sales rows. \n**Category Map:** Maps each product to its category for accurate category reporting.\n**Combine Orders \u0026 Products:** Combines current and previous sales data into a single stream.",
+                                         "height":  784,
+                                         "width":  848,
+                                         "color":  7
+                                     },
+                      "id":  "2ab5c99d-6b16-49b1-ba2f-54c03175fa8c",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       800,
+                                       256
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "## Category Performance Analysis \u0026 Reporting \n\n**Aggregate Sales by Category:** Calculates total revenue, units sold and orders per category.\n**Classify Category Performance:** Labels categories as Top Performer, Momentum, Steady or At Risk.\n**Prepare Fields for Reporting:** Formats and selects final fields needed for reports and storage.\n**Save Results to Airtable:** Saves category performance results to Airtable for tracking and history.\n**Build Slack Summary:** Creates a short, readable summary of category performance.\n**Send Report to Slack:** Sends the final performance summary to the Slack channel.",
+                                         "height":  496,
+                                         "width":  1376,
+                                         "color":  7
+                                     },
+                      "id":  "b7fa0f4d-a63f-4d84-bc97-d012fbde3553",
+                      "name":  "Sticky Note3",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1696,
+                                       400
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "# How it Works\n\n### This workflow automatically analyzes sales data by product category and compares current performance with the previous period (weekly or monthly).\n### It pulls orders for two time periods (current and previous), groups sales by category and calculates key metrics such as revenue, units sold and share of total sales.\n### Based on these results, each category is classified (for example: Top Performer, Steady or Needs Attention) along with a recommended action.\n ### The final results are saved to Airtable for tracking, reporting and historical comparison.\n### A short, easy-to-read summary is generated and sent to Slack, allowing stakeholders to quickly see what’s performing well and what needs attention—without opening dashboards or detailed reports.\n### This workflow runs automatically and ensures everyone receives consistent, up-to-date performance insights.\n\n\n# Setup steps\n\n**1.** Configure the date range (current period and previous days) in the date range node.\n\n**2.** Connect your order source (e.g., WooCommerce or API) for both current and previous periods.\n\n**3.** Make sure categories and revenue fields match your order data structure.\n\n**4.** Connect Airtable and map fields for category metrics and actions.\n\n**5.** Connect Slack and select the channel where summaries should be posted.\n\n**6.** Test once with recent data, then activate the workflow.",
+                                         "height":  864,
+                                         "width":  576
+                                     },
+                      "id":  "5883c07f-d981-4ae6-9dab-d3ec329ba445",
+                      "name":  "Sticky Note4",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -560,
+                                       -176
+                                   ],
+                      "typeVersion":  1
+                  }
+              ],
+    "connections":  {
+                        "Category Map":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Combine Orders \u0026 Products",
+                                                                  "type":  "main",
+                                                                  "index":  2
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Fetch Products":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Category Map",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Run On Schedule":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Report Configuration",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Build Slack Summary":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Send Report to Slack",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Report Configuration":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Calculate Reporting Periods",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Save Results to Airtable":  {
+                                                         "main":  [
+                                                                      [
+                                                                          {
+                                                                              "node":  "Build Slack Summary",
+                                                                              "type":  "main",
+                                                                              "index":  0
+                                                                          }
+                                                                      ]
+                                                                  ]
+                                                     },
+                        "Combine Orders \u0026 Products":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Aggregate Sales by Category",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "Aggregate Sales by Category":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Classify Category Performance",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Calculate Reporting Periods":  {
+                                                            "main":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "Fetch Orders — Previous Period",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             },
+                                                                             {
+                                                                                 "node":  "Fetch Orders — Current Period",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             },
+                                                                             {
+                                                                                 "node":  "Fetch Products",
+                                                                                 "type":  "main",
+                                                                                 "index":  0
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                                        },
+                        "Prepare Fields for Reporting":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "Save Results to Airtable",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "Classify Category Performance":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Prepare Fields for Reporting",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "Fetch Orders — Current Period":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Normalize Order Items — Current",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "Fetch Orders — Previous Period":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "Normalize Order Items — Previous",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "Normalize Order Items — Current":  {
+                                                                "main":  [
+                                                                             [
+                                                                                 {
+                                                                                     "node":  "Combine Orders \u0026 Products",
+                                                                                     "type":  "main",
+                                                                                     "index":  0
+                                                                                 }
+                                                                             ]
+                                                                         ]
+                                                            },
+                        "Normalize Order Items — Previous":  {
+                                                                 "main":  [
+                                                                              [
+                                                                                  {
+                                                                                      "node":  "Combine Orders \u0026 Products",
+                                                                                      "type":  "main",
+                                                                                      "index":  1
+                                                                                  }
+                                                                              ]
+                                                                          ]
+                                                             }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "sTCncDzPgH2XmULd",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:55:44.941Z",
+                       "updatedAt":  "2026-12-26T19:55:44.941Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
