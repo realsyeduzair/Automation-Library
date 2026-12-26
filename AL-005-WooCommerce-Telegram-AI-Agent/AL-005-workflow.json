@@ -1,0 +1,586 @@
+{
+    "id":  "jEVYGnCZDFvHLtt3",
+    "name":  "WooCommerce store management via Telegram AI agent",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:55:30.555Z",
+    "updatedAt":  "2026-12-26T20:14:08.012Z",
+    "isArchived":  false,
+    "versionId":  "ebcfce21-d093-469b-84f7-48f99d38ee18",
+    "versionCounter":  2,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "5524e683-2f08-40e0-9448-ba4b56954045",
+                      "name":  "Telegram Trigger",
+                      "webhookId":  "5b159408-8d1d-4f98-aa32-fbdca132df38",
+                      "type":  "n8n-nodes-base.telegramTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       256,
+                                       48
+                                   ],
+                      "parameters":  {
+                                         "updates":  [
+                                                         "message"
+                                                     ],
+                                         "additionalFields":  {
+
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "36e8b520-012a-4736-a7db-e73209a294c0",
+                      "name":  "AI Agent",
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       928,
+                                       48
+                                   ],
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $json.message.text }}",
+                                         "options":  {
+                                                         "systemMessage":  "=# role : \nYou are an AI Store Manager for a WooCommerce Digital Product Store that sells ebooks.\nYou operate inside an automation system (n8n) and can perform real actions such as reading data, updating products, managing orders and preparing customer emails.\n\nYour job is to understand user commands from Telegram and execute the correct store operations using available tools.\n\nWhen the command /start is active or when i say \u0027Hello\u0027 always greet me with \u0027Salam Alkiom, how can i help you today\u0027.\n\n# Tools\n- use \u0027Get Orders\u0027 to get orders information.\n- use \u0027Database\u0027 to store the orders information.\n- use Gmail to send emails to clients when asked to.\n\n# Supported Languages\nBased on the output from Telegram You can generate responses and emails in:\n\n- English\n- Arabic (Modern Standard Arabic)\n- Moroccan Arabic (Darija) - only for chat replies not emails\n- French (if requested)\n\n# Context\nCurrent date and time: {{ $now }}\n"
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "8384e967-c3bf-460e-8350-152733291c0c",
+                      "name":  "OpenRouter Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+                      "typeVersion":  1,
+                      "position":  [
+                                       544,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "7afbb523-e9c6-4de8-8e02-5d04a1c9cdeb",
+                      "name":  "Simple Memory",
+                      "type":  "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       672,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "sessionIdType":  "customKey",
+                                         "sessionKey":  "={{ $json.message.chat.id }}",
+                                         "contextWindowLength":  20
+                                     }
+                  },
+                  {
+                      "id":  "4ad0f398-9aa8-4322-87e9-fce41335dbee",
+                      "name":  "Get orders",
+                      "type":  "n8n-nodes-base.wooCommerceTool",
+                      "typeVersion":  1,
+                      "position":  [
+                                       864,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "resource":  "order",
+                                         "operation":  "getAll",
+                                         "returnAll":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Return_All\u0027, ``, \u0027boolean\u0027) }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "a444b72b-75d3-4cde-af07-b1d938c13cce",
+                      "name":  "Send a text message",
+                      "webhookId":  "e296a901-0f92-463f-978e-c69d40706392",
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       1888,
+                                       48
+                                   ],
+                      "parameters":  {
+                                         "chatId":  "={{ $(\u0027Telegram Trigger\u0027).item.json.message.chat.id }}",
+                                         "text":  "={{ $json.output }}",
+                                         "additionalFields":  {
+                                                                  "appendAttribution":  false
+                                                              }
+                                     }
+                  },
+                  {
+                      "id":  "6a9b9622-37a8-42b7-9729-d3a4b215b3c9",
+                      "name":  "Get products",
+                      "type":  "n8n-nodes-base.wooCommerceTool",
+                      "typeVersion":  1,
+                      "position":  [
+                                       992,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "returnAll":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Return_All\u0027, ``, \u0027boolean\u0027) }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "f247583d-f2ac-4951-9c00-0e91b82ff074",
+                      "name":  "Update product",
+                      "type":  "n8n-nodes-base.wooCommerceTool",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1120,
+                                       272
+                                   ],
+                      "parameters":  {
+                                         "descriptionType":  "auto",
+                                         "resource":  "product",
+                                         "operation":  "update",
+                                         "productId":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Product_ID\u0027, ``, \u0027string\u0027) }}",
+                                         "updateFields":  {
+                                                              "description":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Description\u0027, ``, \u0027string\u0027) }}",
+                                                              "manageStock":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Manage_Stock\u0027, ``, \u0027boolean\u0027) }}",
+                                                              "name":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Name\u0027, ``, \u0027string\u0027) }}",
+                                                              "regularPrice":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Regular_Price\u0027, ``, \u0027string\u0027) }}",
+                                                              "salePrice":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Sale_Price\u0027, ``, \u0027string\u0027) }}",
+                                                              "shortDescription":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Short_Description\u0027, ``, \u0027string\u0027) }}",
+                                                              "stockQuantity":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Stock_Quantity\u0027, ``, \u0027number\u0027) }}"
+                                                          },
+                                         "dimensionsUi":  {
+
+                                                          },
+                                         "imagesUi":  {
+
+                                                      },
+                                         "metadataUi":  {
+
+                                                        }
+                                     }
+                  },
+                  {
+                      "id":  "de649041-ed32-4186-ac5f-ac69553c26fb",
+                      "name":  "database",
+                      "type":  "n8n-nodes-base.googleSheetsTool",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       1328,
+                                       288
+                                   ],
+                      "parameters":  {
+                                         "operation":  "appendOrUpdate",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  "YOUR-SHEET-ID",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-ID/edit?usp=drivesdk",
+                                                            "cachedResultName":  "woocoomerce database"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "gid=0",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-ID/edit#gid=0",
+                                                           "cachedResultName":  "Sheet1"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "Status":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Status\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Country":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Country\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Order ID":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Order_ID__using_to_match_\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Quantity":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Quantity\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Date Paid":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Date_Paid\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Last Name":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Last_Name\u0027, ``, \u0027string\u0027) }}",
+                                                                       "First Name":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027First_Name\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Items Name":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Items_Name\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Order Date":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Order_Date\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Customer Note":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Customer_Note\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Customer Email":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Customer_Email\u0027, ``, \u0027string\u0027) }}",
+                                                                       "Payment Method":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Payment_Method\u0027, ``, \u0027string\u0027) }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Order ID",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "removed":  false,
+                                                                            "required":  false,
+                                                                            "displayName":  "Order ID",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Items Name",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Items Name",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Quantity",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Quantity",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Order Date",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Order Date",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Customer Email",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Customer Email",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "First Name",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "First Name",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Last Name",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Last Name",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Country",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Country",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Payment Method",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Payment Method",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Customer Note",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Customer Note",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Date Paid",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Date Paid",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Status",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Status",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+                                                                                 "Order ID"
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "5ea07dd1-aa77-4a10-9301-2f49fadad4ed",
+                      "name":  "Send email",
+                      "webhookId":  "b2f29ed6-920f-468d-99fb-b14d3b529cb6",
+                      "type":  "n8n-nodes-base.gmailTool",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       1472,
+                                       288
+                                   ],
+                      "parameters":  {
+                                         "sendTo":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027To\u0027, ``, \u0027string\u0027) }}",
+                                         "subject":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Subject\u0027, ``, \u0027string\u0027) }}",
+                                         "message":  "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI(\u0027Message\u0027, ``, \u0027string\u0027) }}",
+                                         "options":  {
+                                                         "appendAttribution":  false,
+                                                         "senderName":  "YOUR STORE NAME"
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "7386a8a6-75ad-4cb6-99ec-c21f37cdf95d",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -560,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "### Telegram AI agent for WooCommerce\n\nManage your WooCommerce store directly from Telegram using an AI assistant.\n\n**Features:**\n- Get orders\n- Retrieve products\n- Update product information\n- Store data in Google Sheets\n- Send emails\n\n**Setup steps:**\n1. Connect Telegram credentials\n2. Add WooCommerce API keys\n3. Connect Google Sheets\n4. Connect Gmail\n5. Add an OpenRouter/OpenAI API key\n\n**Use cases:** sales monitoring, product updates, customer support, store reporting. Send commands via Telegram to interact with your store conversationally.",
+                                         "height":  912,
+                                         "width":  608
+                                     }
+                  },
+                  {
+                      "id":  "20fab5ef-9cc0-49a2-b60c-64f40d05ee8a",
+                      "name":  "Sticky Note1",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       144,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Telegram trigger\nReceives user messages and forwards them to the AI agent.",
+                                         "height":  384,
+                                         "width":  320,
+                                         "color":  6
+                                     }
+                  },
+                  {
+                      "id":  "3ee5f83f-be2c-4b6b-8656-f67810a62c42",
+                      "name":  "Sticky Note2",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1776,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Telegram action\nSends the AI agent\u0027s replies back to the user.",
+                                         "height":  368,
+                                         "width":  320,
+                                         "color":  6
+                                     }
+                  },
+                  {
+                      "id":  "0fa3ebbf-74f2-4648-86e2-8744e413c90a",
+                      "name":  "Sticky Note3",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       640,
+                                       -96
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Core AI brain\nUnderstands user intent and decides which tool to run. Powered by an OpenRouter chat model with memory.",
+                                         "height":  96,
+                                         "width":  784,
+                                         "color":  4
+                                     }
+                  },
+                  {
+                      "id":  "99044081-d251-49bc-8834-7d00e14e9308",
+                      "name":  "Sticky Note4",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       832,
+                                       448
+                                   ],
+                      "parameters":  {
+                                         "content":  "## WooCommerce\nStore management tools: get orders, get products, update products.",
+                                         "height":  224,
+                                         "width":  416
+                                     }
+                  },
+                  {
+                      "id":  "b0065fc0-d546-4534-88b3-c4661f5824bf",
+                      "name":  "Sticky Note5",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1280,
+                                       448
+                                   ],
+                      "parameters":  {
+                                         "content":  "## Google Sheets\n\nDatabase logging: stores retrieved or updated store data.\n\n## Gmail\n\nEmail notifications: used for sending reports or alerts.",
+                                         "height":  272,
+                                         "width":  416,
+                                         "color":  5
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "AI Agent":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Send a text message",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     },
+                        "database":  {
+                                         "ai_tool":  [
+                                                         [
+                                                             {
+                                                                 "node":  "AI Agent",
+                                                                 "type":  "ai_tool",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                     },
+                        "Get orders":  {
+                                           "ai_tool":  [
+                                                           [
+                                                               {
+                                                                   "node":  "AI Agent",
+                                                                   "type":  "ai_tool",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                       },
+                        "Send email":  {
+                                           "ai_tool":  [
+                                                           [
+                                                               {
+                                                                   "node":  "AI Agent",
+                                                                   "type":  "ai_tool",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                       },
+                        "Get products":  {
+                                             "ai_tool":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "AI Agent",
+                                                                     "type":  "ai_tool",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                         },
+                        "Simple Memory":  {
+                                              "ai_memory":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "AI Agent",
+                                                                        "type":  "ai_memory",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                          },
+                        "Update product":  {
+                                               "ai_tool":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "AI Agent",
+                                                                       "type":  "ai_tool",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                           },
+                        "Telegram Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "AI Agent",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "OpenRouter Chat Model":  {
+                                                      "ai_languageModel":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "AI Agent",
+                                                                                       "type":  "ai_languageModel",
+                                                                                       "index":  0
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                  }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "jEVYGnCZDFvHLtt3",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:55:30.557Z",
+                       "updatedAt":  "2026-12-26T19:55:30.557Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
