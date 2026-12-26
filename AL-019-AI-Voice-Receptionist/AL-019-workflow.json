@@ -1,0 +1,1285 @@
+{
+    "id":  "eWCZPRJCH5CBONem",
+    "name":  "AI Voice Receptionist with Vapi, Google Calendar and Twilio SMS",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:51:56.839Z",
+    "updatedAt":  "2026-12-26T19:51:57.781Z",
+    "isArchived":  false,
+    "versionId":  "7d84c373-e6a1-44e1-b65e-a8d0f3dd9c7e",
+    "versionCounter":  1,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "content":  "**AI Voice Receptionist: Vapi + Google Calendar + Twilio SMS**\n\n**How it works**\nA Vapi voice assistant calls this workflow\u0027s webhook during a call. Each tool call goes to its own branch: Google Calendar for availability and bookings, Twilio for confirmation texts, Google Sheets for callback messages. Missed calls get a follow-up text, and replies to that text get an automatic answer.\n\n**Setup**\n1. Connect Google Calendar, Google Sheets and Twilio credentials.\n2. Replace every YOUR_ placeholder (calendar ID, Twilio number, sheet ID) and [YOUR_CLINIC_NAME] in the SMS texts.\n3. Create these columns in your sheet: Time, Name, Phone, Reason.\n4. In Vapi, add six tools named check_availability, book_appointment, find_booking, reschedule_booking, cancel_booking and take_message, using the Vapi Webhook production URL as Server URL. Send end-of-call-report events to Vapi Events Webhook.\n5. In Twilio, set your number\u0027s incoming SMS webhook to SMS Reply Webhook.\n6. Set Workflow Settings \u003e Timezone to your clinic\u0027s timezone.\n\n**Customization**\nHours, slot length and closed days are at the top of Build Slots. The default phone country code is at the top of Parse Vapi.\n\n**Good to know**\nThe greeting, FAQs and call flow live in the Vapi assistant prompt, not in n8n. Rescheduling does not check for conflicts, so check availability first. Cancel and reschedule need the event ID from find_booking.\n\n**Before activating**\nThis workflow edits your real calendar and sends real SMS. Test with your own phone first.",
+                                         "height":  668,
+                                         "width":  692
+                                     },
+                      "id":  "a4347d1f-3916-46d9-9db7-7540a34a1809",
+                      "name":  "How It Works, Setup \u0026 Customization",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       -560,
+                                       480
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**1. Receive Vapi Tool Call**\nReceives the tool call from Vapi, cleans up the phone number and routes it by tool name.",
+                                         "height":  282,
+                                         "width":  688,
+                                         "color":  7
+                                     },
+                      "id":  "1124c34a-49cf-41f3-82fd-f88a90ae8042",
+                      "name":  "Section: 1. Receive Vapi Tool Call",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       400,
+                                       784
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**2. Check Availability**\nReads the day\u0027s calendar events and returns the free slots.",
+                                         "height":  282,
+                                         "width":  464,
+                                         "color":  7
+                                     },
+                      "id":  "b764c74e-e565-4cf6-9342-aaa7c0fc96a5",
+                      "name":  "Section: 2. Check Availability",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1232,
+                                       -176
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**3. Book Appointment**\nCreates the calendar event, texts a confirmation and reports the result.",
+                                         "height":  258,
+                                         "width":  912,
+                                         "color":  7
+                                     },
+                      "id":  "84c27dfd-8405-44ab-adce-8ce302995e1d",
+                      "name":  "Section: 3. Book Appointment",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1232,
+                                       176
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**4. Find Booking**\nLooks up upcoming events by phone number. Event IDs are never read aloud.",
+                                         "height":  282,
+                                         "width":  464,
+                                         "color":  7
+                                     },
+                      "id":  "8dae8832-0975-4834-97b8-3e36ab4e5192",
+                      "name":  "Section: 4. Find Booking",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1232,
+                                       464
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**5. Reschedule Booking**\nMoves an event to a new time and texts the patient. It does not check for conflicts.",
+                                         "height":  258,
+                                         "width":  912,
+                                         "color":  7
+                                     },
+                      "id":  "ece451de-8544-460f-b62a-d28a3dda61f2",
+                      "name":  "Section: 5. Reschedule Booking",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1232,
+                                       816
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**6. Cancel Booking**\nDeletes the selected event and texts the patient.",
+                                         "height":  258,
+                                         "width":  688,
+                                         "color":  7
+                                     },
+                      "id":  "3af13584-8303-4c5c-b718-cc05c24a4f57",
+                      "name":  "Section: 6. Cancel Booking",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1232,
+                                       1136
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**7. Take a Message**\nSaves the caller\u0027s name, phone and reason to Google Sheets.",
+                                         "height":  282,
+                                         "width":  464,
+                                         "color":  7
+                                     },
+                      "id":  "78129409-2f17-4c68-90ce-035a22253d8b",
+                      "name":  "Section: 7. Take a Message",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1232,
+                                       1424
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**8. Unknown Tool Fallback**\nReturns a readable error if the tool name matches no route.",
+                                         "height":  282,
+                                         "width":  440,
+                                         "color":  7
+                                     },
+                      "id":  "29a58419-932a-4bf2-8042-9c1ae81e1c32",
+                      "name":  "Section: 8. Unknown Tool Fallback",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       1200,
+                                       1744
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**9. Respond to Vapi**\nSends every result back to Vapi in the format it expects.",
+                                         "height":  282,
+                                         "width":  440,
+                                         "color":  7
+                                     },
+                      "id":  "9f61e587-4f0f-462a-9ffc-33b3398112fc",
+                      "name":  "Section: 9. Respond to Vapi",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       2192,
+                                       784
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**10. Inbound SMS Reply**\nAnswers replies to the missed-call text with a fixed message.",
+                                         "height":  282,
+                                         "width":  464,
+                                         "color":  7
+                                     },
+                      "id":  "8a54b22b-ca2c-4f16-a76c-e51215fdc372",
+                      "name":  "Section: 10. Inbound SMS Reply",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       400,
+                                       1248
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "content":  "**11. Missed-Call Follow-up SMS**\nTexts callers who hang up without speaking.",
+                                         "height":  258,
+                                         "width":  912,
+                                         "color":  7
+                                     },
+                      "id":  "a448fcfe-23ef-43f4-b40d-00659c2dfce5",
+                      "name":  "Section: 11. Missed-Call Follow-up SMS",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "position":  [
+                                       176,
+                                       1616
+                                   ],
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "vapi-tools",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "21eb37ea-a7b6-4d34-8409-3345209e5c61",
+                      "name":  "Vapi Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "position":  [
+                                       448,
+                                       928
+                                   ],
+                      "webhookId":  "be253741-5e10-4576-8484-3a51088094b0",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// CHANGE ME: country code added when a caller\u0027s number starts with a single 0 (e.g. \u0027+44\u0027 for UK)\nconst DEFAULT_COUNTRY_CODE = \u0027+1\u0027;\nconst body = $input.first().json.body || {};\nconst msg = body.message || {};\nconst tc = (msg.toolCallList || msg.toolCalls || [])[0];\nif (!tc) return [{ json: { toolCallId: \u0027\u0027, name: \u0027none\u0027, args: {} } }];\nlet a = tc.arguments || (tc.function \u0026\u0026 tc.function.arguments) || {};\nif (typeof a === \u0027string\u0027) a = JSON.parse(a);\nconst name = tc.name || (tc.function \u0026\u0026 tc.function.name);\nlet p = String(a.phone || \u0027\u0027).replace(/[\\s\\-()]/g, \u0027\u0027);\nif (p.startsWith(\u002700\u0027)) p = \u0027+\u0027 + p.slice(2);\nelse if (p.startsWith(\u00270\u0027)) p = DEFAULT_COUNTRY_CODE + p.slice(1);\nelse if (p \u0026\u0026 !p.startsWith(\u0027+\u0027)) p = \u0027+\u0027 + p;\na.phone = p;\nreturn [{ json: { toolCallId: tc.id, name, args: a } }];\n"
+                                     },
+                      "id":  "4f02c17f-7f43-4e2b-8d17-254ab3df9820",
+                      "name":  "Parse Vapi",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       672,
+                                       928
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "r0",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.name }}",
+                                                                                                                    "rightValue":  "check_availability"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "check_availability"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "r1",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.name }}",
+                                                                                                                    "rightValue":  "book_appointment"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "book_appointment"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "r2",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.name }}",
+                                                                                                                    "rightValue":  "find_booking"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "find_booking"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "r3",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.name }}",
+                                                                                                                    "rightValue":  "reschedule_booking"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "reschedule_booking"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "r4",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.name }}",
+                                                                                                                    "rightValue":  "cancel_booking"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "cancel_booking"
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  2
+                                                                                                         },
+                                                                                             "combinator":  "and",
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "r5",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "leftValue":  "={{ $json.name }}",
+                                                                                                                    "rightValue":  "take_message"
+                                                                                                                }
+                                                                                                            ]
+                                                                                         },
+                                                                          "renameOutput":  true,
+                                                                          "outputKey":  "take_message"
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+                                                         "fallbackOutput":  "extra"
+                                                     }
+                                     },
+                      "id":  "de55bb21-8769-42e9-9cb2-b6eed9535933",
+                      "name":  "Route Tool",
+                      "type":  "n8n-nodes-base.switch",
+                      "position":  [
+                                       896,
+                                       928
+                                   ],
+                      "typeVersion":  3.2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_GOOGLE_CALENDAR_ID",
+                                                          "cachedResultName":  "YOUR_GOOGLE_CALENDAR_ID"
+                                                      },
+                                         "returnAll":  true,
+                                         "timeMin":  "={{ $now.set({ year: Number($json.args.date.split(\u0027-\u0027)[0]), month: Number($json.args.date.split(\u0027-\u0027)[1]), day: Number($json.args.date.split(\u0027-\u0027)[2]), hour: 0, minute: 0, second: 0, millisecond: 0 }).toISO() }}",
+                                         "timeMax":  "={{ $now.set({ year: Number($json.args.date.split(\u0027-\u0027)[0]), month: Number($json.args.date.split(\u0027-\u0027)[1]), day: Number($json.args.date.split(\u0027-\u0027)[2]), hour: 23, minute: 59, second: 59, millisecond: 0 }).toISO() }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "3704f896-d979-4a2c-a026-d7a1e34a35b5",
+                      "name":  "Get Day Events",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "position":  [
+                                       1280,
+                                       -32
+                                   ],
+                      "retryOnFail":  true,
+                      "typeVersion":  1.3,
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const p = $(\u0027Parse Vapi\u0027).first().json;\nconst date = p.args.date;\n// CHANGE ME: clinic hours (24h), slot length in minutes. Closed on Sundays.\n// Times use the workflow timezone (Workflow Settings \u003e Timezone).\nconst OPEN = 9, CLOSE = 17, SLOT = 30;\nconst [y, mo, d] = String(date).split(\u0027-\u0027).map(Number);\nconst at = (h, mi) =\u003e $now.set({ year: y, month: mo, day: d, hour: h, minute: mi, second: 0, millisecond: 0 });\nif (!y || !mo || !d) return [{ json: { toolCallId: p.toolCallId, result: \u0027Invalid date. Please ask the caller for the date again (format YYYY-MM-DD).\u0027 } }];\nif (at(12, 0).weekday === 7) return [{ json: { toolCallId: p.toolCallId, result: \u0027The clinic is closed on Sundays. Offer another day.\u0027 } }];\nconst busy = $input.all().map(i =\u003e i.json).filter(e =\u003e e.start).map(e =\u003e [\n  new Date(e.start.dateTime || e.start.date).getTime(),\n  new Date(e.end.dateTime || e.end.date).getTime()\n]);\nconst free = [];\nfor (let m = OPEN * 60; m + SLOT \u003c= CLOSE * 60; m += SLOT) {\n  const hh = Math.floor(m / 60);\n  const mm = m % 60;\n  const st = at(hh, mm).toMillis();\n  const en = st + SLOT * 60000;\n  if (st \u003c Date.now()) continue;\n  if (busy.some(b =\u003e st \u003c b[1] \u0026\u0026 en \u003e b[0])) continue;\n  free.push(String(hh).padStart(2, \u00270\u0027) + \u0027:\u0027 + String(mm).padStart(2, \u00270\u0027));\n}\nconst result = free.length\n  ? `Free slots on ${date} (24h, clinic local time): ${free.slice(0, 8).join(\u0027, \u0027)}. Offer 2-3 of these to the caller.`\n  : `No free slots on ${date}. Offer another date.`;\nreturn [{ json: { toolCallId: p.toolCallId, result } }];\n"
+                                     },
+                      "id":  "b4cf7d67-6648-4a7a-924f-d300fa625c09",
+                      "name":  "Build Slots",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1504,
+                                       -32
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst a = $json.args;\nconst s = new Date(a.start);\nif (isNaN(s)) throw new Error(\u0027Invalid start time\u0027);\nconst e = new Date(s.getTime() + 30 * 60000);\nconst when = s.toLocaleString(\u0027en-GB\u0027, { timeZone: $now.zoneName, weekday: \u0027short\u0027, day: \u0027numeric\u0027, month: \u0027short\u0027, hour: \u00272-digit\u0027, minute: \u00272-digit\u0027, hour12: true });\nconst urgent = a.urgent === true || a.urgent === \u0027true\u0027;\nreturn [{ json: { ...$json, startISO: s.toISOString(), endISO: e.toISOString(), when,\n  summary: (urgent ? \u0027URGENT - \u0027 : \u0027\u0027) + a.name + \u0027 - \u0027 + a.reason,\n  description: \u0027Patient: \u0027 + a.name + \u0027\\nPhone: \u0027 + a.phone + \u0027\\nReason: \u0027 + a.reason + \u0027\\nBooked by: AI Receptionist\u0027 } }];\n"
+                                     },
+                      "id":  "72e034f4-cce2-4d86-8381-ac4660c6a069",
+                      "name":  "Prep Booking",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1280,
+                                       288
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_GOOGLE_CALENDAR_ID",
+                                                          "cachedResultName":  "YOUR_GOOGLE_CALENDAR_ID"
+                                                      },
+                                         "start":  "={{ $json.startISO }}",
+                                         "end":  "={{ $json.endISO }}",
+                                         "additionalFields":  {
+                                                                  "description":  "={{ $json.description }}",
+                                                                  "summary":  "={{ $json.summary }}"
+                                                              }
+                                     },
+                      "id":  "c2c8a79d-8ca5-496d-a758-917c4f1d095f",
+                      "name":  "Create Event",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "position":  [
+                                       1504,
+                                       288
+                                   ],
+                      "typeVersion":  1.3
+                  },
+                  {
+                      "parameters":  {
+                                         "from":  "YOUR_TWILIO_PHONE_NUMBER",
+                                         "to":  "={{ $(\u0027Prep Booking\u0027).first().json.args.phone }}",
+                                         "message":  "=Hi {{ $(\u0027Prep Booking\u0027).first().json.args.name }}, your appointment at [YOUR_CLINIC_NAME] is confirmed for {{ $(\u0027Prep Booking\u0027).first().json.when }}. If you have any questions or need to make a change, please call us.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "4d91ac28-ba92-4c5f-812d-a7130817b95a",
+                      "name":  "SMS Booking Confirm",
+                      "type":  "n8n-nodes-base.twilio",
+                      "position":  [
+                                       1728,
+                                       288
+                                   ],
+                      "typeVersion":  1,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst prep = $(\u0027Prep Booking\u0027).first().json;\nconst sms = $input.first().json;\nconst smsOk = !sms.error \u0026\u0026 sms.sid;\nreturn [{ json: { toolCallId: prep.toolCallId, result: `Appointment booked for ${prep.when}. ` + (smsOk ? \u0027Confirmation SMS sent.\u0027 : \u0027SMS could not be sent, but booking is saved.\u0027) } }];\n"
+                                     },
+                      "id":  "2aeba9ae-9c6c-417c-8db3-22f503d8512c",
+                      "name":  "Booking Result",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1952,
+                                       288
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "getAll",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_GOOGLE_CALENDAR_ID",
+                                                          "cachedResultName":  "YOUR_GOOGLE_CALENDAR_ID"
+                                                      },
+                                         "returnAll":  true,
+                                         "timeMin":  "={{ $now.toISO() }}",
+                                         "options":  {
+                                                         "query":  "={{ $json.args.phone }}"
+                                                     }
+                                     },
+                      "id":  "b8733a79-85d7-448b-acba-292caa214a53",
+                      "name":  "Find Events",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "position":  [
+                                       1280,
+                                       608
+                                   ],
+                      "typeVersion":  1.3,
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst p = $(\u0027Parse Vapi\u0027).first().json;\nconst ev = $input.all().map(i =\u003e i.json).filter(e =\u003e e.id \u0026\u0026 e.start);\nif (!ev.length) return [{ json: { toolCallId: p.toolCallId, result: \u0027No upcoming booking found for this phone number.\u0027 } }];\nconst lines = ev.map(e =\u003e {\n  const d = new Date(e.start.dateTime || e.start.date);\n  const when = d.toLocaleString(\u0027en-GB\u0027, { timeZone: $now.zoneName, weekday: \u0027short\u0027, day: \u0027numeric\u0027, month: \u0027short\u0027, hour: \u00272-digit\u0027, minute: \u00272-digit\u0027, hour12: true });\n  return `event_id=${e.id} | ${when} | ${e.summary}`;\n});\nreturn [{ json: { toolCallId: p.toolCallId, result: \u0027Upcoming bookings (never read event_id aloud): \u0027 + lines.join(\u0027 ;; \u0027) } }];\n"
+                                     },
+                      "id":  "f27bdda7-da08-425d-bf3c-3bbad85a8282",
+                      "name":  "Format Bookings",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1504,
+                                       608
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst a = $json.args;\nconst s = new Date(a.new_start);\nif (isNaN(s)) throw new Error(\u0027Invalid new_start\u0027);\nconst e = new Date(s.getTime() + 30 * 60000);\nconst when = s.toLocaleString(\u0027en-GB\u0027, { timeZone: $now.zoneName, weekday: \u0027short\u0027, day: \u0027numeric\u0027, month: \u0027short\u0027, hour: \u00272-digit\u0027, minute: \u00272-digit\u0027, hour12: true });\nreturn [{ json: { ...$json, startISO: s.toISOString(), endISO: e.toISOString(), when } }];\n"
+                                     },
+                      "id":  "cc8f4e58-019b-46e9-9946-c226622085cd",
+                      "name":  "Prep Reschedule",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1280,
+                                       928
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "update",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_GOOGLE_CALENDAR_ID",
+                                                          "cachedResultName":  "YOUR_GOOGLE_CALENDAR_ID"
+                                                      },
+                                         "eventId":  "={{ $json.args.event_id }}",
+                                         "updateFields":  {
+                                                              "end":  "={{ $json.endISO }}",
+                                                              "start":  "={{ $json.startISO }}"
+                                                          }
+                                     },
+                      "id":  "c368f0c5-86c4-4513-b03a-6cd833c7da9e",
+                      "name":  "Update Event",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "position":  [
+                                       1504,
+                                       928
+                                   ],
+                      "typeVersion":  1.3
+                  },
+                  {
+                      "parameters":  {
+                                         "from":  "YOUR_TWILIO_PHONE_NUMBER",
+                                         "to":  "={{ $(\u0027Prep Reschedule\u0027).first().json.args.phone }}",
+                                         "message":  "=Your [YOUR_CLINIC_NAME] appointment has been moved to {{ $(\u0027Prep Reschedule\u0027).first().json.when }}. See you then!",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "eb59a3db-985b-4dce-b707-eb03e5e9de68",
+                      "name":  "SMS Reschedule",
+                      "type":  "n8n-nodes-base.twilio",
+                      "position":  [
+                                       1728,
+                                       928
+                                   ],
+                      "typeVersion":  1,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst prep = $(\u0027Prep Reschedule\u0027).first().json;\nconst sms = $input.first().json;\nconst smsOk = !sms.error \u0026\u0026 sms.sid;\nreturn [{ json: { toolCallId: prep.toolCallId, result: `Appointment moved to ${prep.when}. ` + (smsOk ? \u0027Confirmation SMS sent.\u0027 : \u0027SMS could not be sent, but change is saved.\u0027) } }];\n"
+                                     },
+                      "id":  "9f705803-0820-4ab9-9ae9-61448b265f04",
+                      "name":  "Reschedule Result",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1952,
+                                       928
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "delete",
+                                         "calendar":  {
+                                                          "__rl":  true,
+                                                          "mode":  "list",
+                                                          "value":  "YOUR_GOOGLE_CALENDAR_ID",
+                                                          "cachedResultName":  "YOUR_GOOGLE_CALENDAR_ID"
+                                                      },
+                                         "eventId":  "={{ $json.args.event_id }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "2a68f49d-1c96-41ee-bee1-a95830a0336a",
+                      "name":  "Delete Event",
+                      "type":  "n8n-nodes-base.googleCalendar",
+                      "position":  [
+                                       1280,
+                                       1248
+                                   ],
+                      "typeVersion":  1.3
+                  },
+                  {
+                      "parameters":  {
+                                         "from":  "YOUR_TWILIO_PHONE_NUMBER",
+                                         "to":  "={{ $(\u0027Parse Vapi\u0027).first().json.args.phone }}",
+                                         "message":  "=Your [YOUR_CLINIC_NAME] appointment has been cancelled. Reply here or call us anytime to book a new one.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "025e1f12-6a87-477a-8bb2-6b10382a84d5",
+                      "name":  "SMS Cancel",
+                      "type":  "n8n-nodes-base.twilio",
+                      "position":  [
+                                       1504,
+                                       1248
+                                   ],
+                      "typeVersion":  1,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const p = $(\u0027Parse Vapi\u0027).first().json;\nconst sms = $input.first().json;\nconst smsOk = !sms.error \u0026\u0026 sms.sid;\nreturn [{ json: { toolCallId: p.toolCallId, result: \u0027Appointment cancelled. \u0027 + (smsOk ? \u0027Cancellation SMS sent.\u0027 : \u0027SMS could not be sent, but the cancellation is saved.\u0027) } }];"
+                                     },
+                      "id":  "b6e35053-c57b-41f1-97bf-f3f6858343ed",
+                      "name":  "Cancel Result",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1728,
+                                       1248
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  "YOUR_GOOGLE_SHEET_ID",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk",
+                                                            "cachedResultName":  "Your Google Sheet"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "gid=0",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0",
+                                                           "cachedResultName":  "Save Message"
+                                                       },
+                                         "columns":  {
+                                                         "value":  {
+                                                                       "Name":  "={{ $json.args.name }}",
+                                                                       "Time":  "={{ $now.toFormat(\u0027yyyy-MM-dd HH:mm\u0027) }}",
+                                                                       "Phone":  "={{ $json.args.phone }}",
+                                                                       "Reason":  "={{ $json.args.reason }}"
+                                                                   },
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Time",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Time",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Name",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Name",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Phone",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Phone",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Reason",
+                                                                            "type":  "string",
+                                                                            "display":  true,
+                                                                            "required":  false,
+                                                                            "displayName":  "Reason",
+                                                                            "defaultMatch":  false,
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "mappingMode":  "defineBelow",
+                                                         "matchingColumns":  [
+
+                                                                             ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "09c5d111-2f4e-46c5-aba7-102a091e3568",
+                      "name":  "Save Message",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "position":  [
+                                       1280,
+                                       1568
+                                   ],
+                      "typeVersion":  4.5
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst p = $(\u0027Parse Vapi\u0027).first().json;\nreturn [{ json: { toolCallId: p.toolCallId, result: \u0027Message saved. Tell the caller the clinic will call back during working hours.\u0027 } }];\n"
+                                     },
+                      "id":  "a821df43-38a3-4fed-9587-e18dc1f36723",
+                      "name":  "Message Result",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1504,
+                                       1568
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst p = $(\u0027Parse Vapi\u0027).first().json;\nreturn [{ json: { toolCallId: p.toolCallId, result: \u0027Unknown tool: \u0027 + p.name } }];\n"
+                                     },
+                      "id":  "b62382a0-0df9-4eb8-88f9-dcb793984303",
+                      "name":  "Unknown Tool",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       1280,
+                                       1888
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={{ JSON.stringify({ results: [{ toolCallId: $json.toolCallId, result: $json.result }] }) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "ff0e07bc-45d8-437b-b528-3c3f24e54fd9",
+                      "name":  "Respond to Vapi",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "position":  [
+                                       2224,
+                                       928
+                                   ],
+                      "typeVersion":  1.1
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "vapi-events",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "b6fa4281-e6aa-40bb-9c07-046f93203948",
+                      "name":  "Vapi Events Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "position":  [
+                                       224,
+                                       1728
+                                   ],
+                      "webhookId":  "7f096600-7176-422b-a018-6ddcb50b9d18",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "\nconst body = $input.first().json.body || {};\nconst m = body.message || {};\nif (m.type !== \u0027end-of-call-report\u0027) return [{ json: { missed: false, reason: \u0027not an end-of-call-report\u0027 } }];\nconst call = m.call || {};\nconst to = call.customer \u0026\u0026 call.customer.number;\nconst isPhoneCall = call.type === \u0027inboundPhoneCall\u0027;\nconst msgs = (m.artifact \u0026\u0026 m.artifact.messages) || m.messages || [];\nconst userSpoke = msgs.some(x =\u003e x.role === \u0027user\u0027 \u0026\u0026 String(x.message || x.content || \u0027\u0027).trim().length \u003e 0);\nconst from = (call.phoneNumber \u0026\u0026 call.phoneNumber.number) || \u0027YOUR_TWILIO_PHONE_NUMBER\u0027;\nconst missed = Boolean(isPhoneCall \u0026\u0026 to \u0026\u0026 !userSpoke);\nreturn [{ json: { missed, to, from, reason: missed ? \u0027caller hung up without speaking\u0027 : \u0027caller spoke or not a phone call\u0027 } }];\n"
+                                     },
+                      "id":  "ff2d3401-9b66-40ed-ac8f-ad83419d0310",
+                      "name":  "Missed Call Check",
+                      "type":  "n8n-nodes-base.code",
+                      "position":  [
+                                       448,
+                                       1728
+                                   ],
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  2
+                                                                        },
+                                                            "combinator":  "and",
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "mc1",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                },
+                                                                                   "leftValue":  "={{ $json.missed }}",
+                                                                                   "rightValue":  ""
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "63aab49e-939e-45e2-af61-8d9ce9eeeb0b",
+                      "name":  "Was Call Missed",
+                      "type":  "n8n-nodes-base.if",
+                      "position":  [
+                                       672,
+                                       1728
+                                   ],
+                      "typeVersion":  2.2
+                  },
+                  {
+                      "parameters":  {
+                                         "from":  "={{ $json.from }}",
+                                         "to":  "={{ $json.to }}",
+                                         "message":  "Sorry we missed your call! Reply to this message to book your appointment.",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "0d46e40a-b20e-4c0a-bdb7-ee1c8263f7f9",
+                      "name":  "Send Missed Call SMS Vapi",
+                      "type":  "n8n-nodes-base.twilio",
+                      "position":  [
+                                       896,
+                                       1728
+                                   ],
+                      "typeVersion":  1,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "sms-reply",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "e8262606-3688-4f02-a565-f249c7c12e1b",
+                      "name":  "SMS Reply Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "position":  [
+                                       448,
+                                       1376
+                                   ],
+                      "webhookId":  "c0ab7185-185a-4780-b3b4-0b8b9fcef9dc",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "text",
+                                         "responseBody":  "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?\u003e\u003cResponse\u003e\u003cMessage\u003eThanks for getting back to us! To book your appointment, please call this number and our AI receptionist will help you right away.\u003c/Message\u003e\u003c/Response\u003e",
+                                         "options":  {
+                                                         "responseHeaders":  {
+                                                                                 "entries":  [
+                                                                                                 {
+                                                                                                     "name":  "Content-Type",
+                                                                                                     "value":  "text/xml"
+                                                                                                 }
+                                                                                             ]
+                                                                             }
+                                                     }
+                                     },
+                      "id":  "75d12531-49aa-4a18-b36b-2dfe456b03a5",
+                      "name":  "Reply With TwiML",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "position":  [
+                                       672,
+                                       1376
+                                   ],
+                      "typeVersion":  1.1
+                  }
+              ],
+    "connections":  {
+                        "Parse Vapi":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Route Tool",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Route Tool":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Get Day Events",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Prep Booking",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Find Events",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Prep Reschedule",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Delete Event",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Save Message",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "node":  "Unknown Tool",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "SMS Cancel":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Cancel Result",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Build Slots":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Respond to Vapi",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Find Events":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Format Bookings",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Create Event":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "SMS Booking Confirm",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Delete Event":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "SMS Cancel",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Prep Booking":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Create Event",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Save Message":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Message Result",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Unknown Tool":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Respond to Vapi",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Update Event":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "SMS Reschedule",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Vapi Webhook":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Parse Vapi",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Cancel Result":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Respond to Vapi",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Booking Result":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Respond to Vapi",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Get Day Events":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Build Slots",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Message Result":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Respond to Vapi",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "SMS Reschedule":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Reschedule Result",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Format Bookings":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Respond to Vapi",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Prep Reschedule":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Update Event",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Was Call Missed":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Send Missed Call SMS Vapi",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Missed Call Check":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Was Call Missed",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Reschedule Result":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Respond to Vapi",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "SMS Reply Webhook":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Reply With TwiML",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "SMS Booking Confirm":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Booking Result",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Vapi Events Webhook":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Missed Call Check",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "eWCZPRJCH5CBONem",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:51:56.841Z",
+                       "updatedAt":  "2026-12-26T19:51:56.841Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
