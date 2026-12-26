@@ -1,0 +1,345 @@
+{
+    "id":  "9jSlnTTWhSJQSt8E",
+    "name":  "AI Shoe Store Assistant for Instagram and Telegram Inquiries",
+    "description":  null,
+    "active":  false,
+    "activeVersionId":  null,
+    "createdAt":  "2026-12-26T19:52:27.570Z",
+    "updatedAt":  "2026-12-26T20:05:03.326Z",
+    "isArchived":  false,
+    "versionId":  "8c6fe636-bfaf-4aa0-bce1-466cebf3d1bb",
+    "versionCounter":  2,
+    "sourceWorkflowId":  null,
+    "triggerCount":  0,
+    "nodes":  [
+                  {
+                      "id":  "6bbe4c63-5574-4a6d-8034-1bbd2f86d605",
+                      "name":  "Sticky Note",
+                      "type":  "n8n-nodes-base.stickyNote",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -560,
+                                       -176
+                                   ],
+                      "parameters":  {
+                                         "content":  "Workflow Node Descriptions:\nReceive Request: \"📥 Incoming customer message\"\nParse Request AI: \"🤖 Extract brand/model/size from text\"\nExtract Data: \"📊 Process JSON output\"\nProduct Database: \"📋 Load all products from inventory\"\nFilter Products: \"🔍 Find matching items only\"\nAI Manager: \"💬 Generate friendly response\"\nSend Response: \"📤 Deliver result to customer\"",
+                                         "color":  3,
+                                         "width":  2060,
+                                         "height":  860
+                                     }
+                  },
+                  {
+                      "id":  "336479cf-5e6d-4764-a039-48be1398cf21",
+                      "name":  "Receive Request",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -464,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "/shoe-orders",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "webhookId":  "a67afe3e-8dcd-43d0-b33f-11c96988e106"
+                  },
+                  {
+                      "id":  "5ae2aaf3-1be1-44b3-90d7-6f01a833b713",
+                      "name":  "Parse Request AI",
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.7,
+                      "position":  [
+                                       -224,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $(\u0027Receive Request\u0027).first().json.body.message }}",
+                                         "hasOutputParser":  true,
+                                         "messages":  {
+                                                          "messageValues":  [
+                                                                                {
+                                                                                    "type":  "=SystemMessagePromptTemplate",
+                                                                                    "message":  "=Extract shoe details from customer inquiry: brand name, model name, size, and color. Return only valid JSON format: {\"brand\": \"\", \"model\": \"\", \"size\": \"\", \"color\": \"\"}\n\nExamples:\n- \"Do you have Nike Air Max size 40?\" → {\"brand\": \"Nike\", \"model\": \"Air Max\", \"size\": \"40\", \"color\": \"\"}\n- \"Looking for white Adidas size 38\" → {\"brand\": \"Adidas\", \"model\": \"\", \"size\": \"38\", \"color\": \"white\"}\n\nCustomer message: {{ $json.message }}"
+                                                                                }
+                                                                            ]
+                                                      },
+                                         "batching":  {
+
+                                                      }
+                                     }
+                  },
+                  {
+                      "id":  "a493594f-dbd0-4a69-a225-dca2a96c8870",
+                      "name":  "OpenAI Chat Model",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       -208,
+                                       384
+                                   ],
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-3.5-turbo",
+                                                       "cachedResultName":  "gpt-3.5-turbo"
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "8e8df094-4103-4e15-b800-98da6266c105",
+                      "name":  "Extract Data",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       224,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const input = $input.first().json;\nconst parsedData = JSON.parse(input.text);\n\nreturn [{\n  json: {\n    brand: parsedData.brand || \"\",\n    model: parsedData.model || \"\",\n    size: parsedData.size || \"\",\n    color: parsedData.color || \"\"\n  }\n}];"
+                                     }
+                  },
+                  {
+                      "id":  "a7a6fdb6-c57a-49a9-ae3c-d3c5783340a1",
+                      "name":  "Product Database",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.6,
+                      "position":  [
+                                       432,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "mode":  "list",
+                                                            "value":  "YOUR-SHEET-DOC-ID",
+                                                            "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-DOC-ID/edit?usp=drivesdk",
+                                                            "cachedResultName":  "In Stock"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "mode":  "list",
+                                                           "value":  "gid=0",
+                                                           "cachedResultUrl":  "https://docs.google.com/spreadsheets/d/YOUR-SHEET-DOC-ID/edit#gid=0",
+                                                           "cachedResultName":  "Лист1"
+                                                       },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "40ae69a3-9ce3-4a41-8c41-bf0544fbd292",
+                      "name":  "Filter Products",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       672,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "jsCode":  "const allItems = $input.all();\nconst search = $(\u0027Extract Data\u0027).first().json;\n\nconst filtered = allItems.filter(item =\u003e {\n  const brandMatch = item.json.Brand?.toString()?.toLowerCase() === search.brand?.toLowerCase();\n  const modelMatch = search.model ? item.json.Model?.toString()?.toLowerCase().includes(search.model?.toLowerCase()) : true;\n  const sizeMatch = item.json.Size?.toString() === search.size;\n  const colorMatch = search.color ? item.json.Color?.toString()?.toLowerCase().includes(search.color?.toLowerCase()) : true;\n  \n  return brandMatch \u0026\u0026 modelMatch \u0026\u0026 sizeMatch \u0026\u0026 colorMatch;\n});\n\nreturn filtered;"
+                                     }
+                  },
+                  {
+                      "id":  "5a1c2194-64a6-41ff-a76f-9436d2b833e9",
+                      "name":  "AI Manager",
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.7,
+                      "position":  [
+                                       880,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "={{ $(\u0027Receive Request\u0027).first().json.body.message }}",
+                                         "messages":  {
+                                                          "messageValues":  [
+                                                                                {
+                                                                                    "type":  "=SystemMessagePromptTemplate",
+                                                                                    "message":  "=You are a friendly shoe store assistant. Based on the product data below, generate a helpful response about availability, pricing, and stock.\n\nProduct data: {{ JSON.stringify($input.all()) }}\n\nResponse style: Friendly, helpful, and informative. Include price, stock quantity, and suggest alternatives if item is out of stock."
+                                                                                }
+                                                                            ]
+                                                      },
+                                         "batching":  {
+
+                                                      }
+                                     }
+                  },
+                  {
+                      "id":  "d39e9ad8-7c5b-4e67-ae89-83e451f78970",
+                      "name":  "OpenAI Chat Model1",
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       912,
+                                       368
+                                   ],
+                      "parameters":  {
+                                         "model":  {
+                                                       "__rl":  true,
+                                                       "mode":  "list",
+                                                       "value":  "gpt-4",
+                                                       "cachedResultName":  "gpt-4"
+                                                   },
+                                         "options":  {
+
+                                                     }
+                                     }
+                  },
+                  {
+                      "id":  "0bf242e4-2163-4bed-80e1-525d14cbe5db",
+                      "name":  "Send Response",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       1280,
+                                       160
+                                   ],
+                      "parameters":  {
+                                         "respondWith":  "text",
+                                         "responseBody":  "={{ $json.text }}",
+                                         "options":  {
+
+                                                     }
+                                     }
+                  }
+              ],
+    "connections":  {
+                        "Receive Request":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Parse Request AI",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Parse Request AI":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Extract Data",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "OpenAI Chat Model":  {
+                                                  "ai_languageModel":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "Parse Request AI",
+                                                                                   "type":  "ai_languageModel",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                              },
+                        "Extract Data":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "Product Database",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "Product Database":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Filter Products",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Filter Products":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "AI Manager",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "AI Manager":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Send Response",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "OpenAI Chat Model1":  {
+                                                   "ai_languageModel":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "AI Manager",
+                                                                                    "type":  "ai_languageModel",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                               }
+                    },
+    "nodeGroups":  [
+
+                   ],
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "pinData":  {
+
+                },
+    "meta":  null,
+    "tags":  [
+
+             ],
+    "shared":  [
+                   {
+                       "role":  "workflow:owner",
+                       "workflowId":  "9jSlnTTWhSJQSt8E",
+                       "projectId":  "HiTLsj486P7u2sI1",
+                       "project":  {
+                                       "id":  "HiTLsj486P7u2sI1",
+                                       "name":  "Syed Uzair \u003cuzair@syeduzair.dev\u003e",
+                                       "type":  "personal",
+                                       "icon":  null,
+                                       "description":  null,
+                                       "customTelemetryTags":  [
+
+                                                               ],
+                                       "creatorId":  "a036a862-7e2a-494a-8a9e-51281b54ba2a",
+                                       "createdAt":  "2026-12-12T15:37:30.781Z",
+                                       "updatedAt":  "2026-12-12T15:41:47.374Z"
+                                   },
+                       "createdAt":  "2026-12-26T19:52:27.572Z",
+                       "updatedAt":  "2026-12-26T19:52:27.572Z"
+                   }
+               ],
+    "activeVersion":  null,
+    "parentFolder":  null
+}
