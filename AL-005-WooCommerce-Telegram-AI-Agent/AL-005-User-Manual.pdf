@@ -108,7 +108,7 @@ endobj
 14 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://woocommerce.com/doc/rest-api/)
+/S /URI /Type /Action /URI (https://woocommerce.github.io/woocommerce-rest-api-docs/)
 >> /Border [ 0 0 0 ] /Rect [ 58 405.315 187.583 420.515 ] /Subtype /Link /Type /Annot
 >>
 endobj
@@ -366,7 +366,7 @@ endobj
 endobj
 26 0 obj
 <<
-/Author (Syed Uzair) /CreationDate (D:20261227125635+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261227125635+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (Syed Uzair) /CreationDate (D:20261227134832+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261227134832+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (\(unspecified\)) /Title (AL-005 User Manual - WooCommerce store management via Telegram AI agent) /Trapped /False
 >>
 endobj
@@ -434,29 +434,29 @@ xref
 0000034741 00000 n 
 0000034906 00000 n 
 0000035080 00000 n 
-0000035261 00000 n 
-0000035432 00000 n 
-0000035694 00000 n 
-0000036453 00000 n 
-0000053927 00000 n 
-0000054185 00000 n 
-0000055331 00000 n 
-0000056086 00000 n 
-0000073036 00000 n 
-0000073305 00000 n 
-0000074485 00000 n 
-0000074555 00000 n 
-0000074891 00000 n 
-0000074982 00000 n 
-0000076060 00000 n 
-0000077483 00000 n 
-0000079190 00000 n 
-0000080651 00000 n 
-0000082012 00000 n 
+0000035280 00000 n 
+0000035451 00000 n 
+0000035713 00000 n 
+0000036472 00000 n 
+0000053946 00000 n 
+0000054204 00000 n 
+0000055350 00000 n 
+0000056105 00000 n 
+0000073055 00000 n 
+0000073324 00000 n 
+0000074504 00000 n 
+0000074574 00000 n 
+0000074910 00000 n 
+0000075001 00000 n 
+0000076079 00000 n 
+0000077502 00000 n 
+0000079209 00000 n 
+0000080670 00000 n 
+0000082031 00000 n 
 trailer
 <<
 /ID 
-[<43fc6a51403e7ac92cd2c3d8d65d8c95><43fc6a51403e7ac92cd2c3d8d65d8c95>]
+[<f07e953ac84df9d8e8249152d3cd86fe><f07e953ac84df9d8e8249152d3cd86fe>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 26 0 R
@@ -464,5 +464,5 @@ trailer
 /Size 34
 >>
 startxref
-83329
+83348
 %%EOF
