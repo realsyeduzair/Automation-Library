@@ -101,7 +101,7 @@ endobj
 13 0 obj
 <<
 /A <<
-/S /URI /Type /Action /URI (https://woocommerce.com/doc/rest-api/)
+/S /URI /Type /Action /URI (https://woocommerce.github.io/woocommerce-rest-api-docs/)
 >> /Border [ 0 0 0 ] /Rect [ 58 458.915 262.7998 474.115 ] /Subtype /Link /Type /Annot
 >>
 endobj
@@ -349,7 +349,7 @@ endobj
 endobj
 26 0 obj
 <<
-/Author (Syed Uzair) /CreationDate (D:20261227125912+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261227125912+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (Syed Uzair) /CreationDate (D:20261227134833+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261227134833+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (\(unspecified\)) /Title (AL-018 User Manual - Automated Category Sales Performance Report) /Trapped /False
 >>
 endobj
@@ -416,30 +416,30 @@ xref
 0000033008 00000 n 
 0000033173 00000 n 
 0000033338 00000 n 
-0000033520 00000 n 
-0000033717 00000 n 
-0000033908 00000 n 
-0000034170 00000 n 
-0000034931 00000 n 
-0000052468 00000 n 
-0000052726 00000 n 
-0000053873 00000 n 
-0000054628 00000 n 
-0000071578 00000 n 
-0000071847 00000 n 
-0000073027 00000 n 
-0000073097 00000 n 
-0000073426 00000 n 
-0000073517 00000 n 
-0000074454 00000 n 
-0000075697 00000 n 
-0000077133 00000 n 
-0000078259 00000 n 
-0000079412 00000 n 
+0000033539 00000 n 
+0000033736 00000 n 
+0000033927 00000 n 
+0000034189 00000 n 
+0000034950 00000 n 
+0000052487 00000 n 
+0000052745 00000 n 
+0000053892 00000 n 
+0000054647 00000 n 
+0000071597 00000 n 
+0000071866 00000 n 
+0000073046 00000 n 
+0000073116 00000 n 
+0000073445 00000 n 
+0000073536 00000 n 
+0000074473 00000 n 
+0000075716 00000 n 
+0000077152 00000 n 
+0000078278 00000 n 
+0000079431 00000 n 
 trailer
 <<
 /ID 
-[<5a719032bd363dc8e05bf353ab2d71bc><5a719032bd363dc8e05bf353ab2d71bc>]
+[<7fb71280343d13254a4d85663bee9a99><7fb71280343d13254a4d85663bee9a99>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 26 0 R
@@ -447,5 +447,5 @@ trailer
 /Size 34
 >>
 startxref
-80631
+80650
 %%EOF
